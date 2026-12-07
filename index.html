@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multi-Cuestionario Discreta + Music Selector</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    .option-card { transition: all 0.18s ease; }
+    .option-card:hover:not(.locked) { transform: translateY(-2px); }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
+
+  <!-- Barra Superior + Selector de Música -->
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center font-black text-white shadow-lg">
+            MD
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight">Multi-Cuestionario Discreta</h1>
+            <p class="text-xs text-slate-400">Diagnóstico de áreas de mejora • Capítulos 1 al 5</p>
+          </div>
+        </div>
+        <div class="lg:hidden bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold text-amber-400" id="scoreMobile">
+          0.0 / 0
+        </div>
+      </div>
+
+      <!-- Selector de Música -->
+      <div class="flex flex-wrap items-center gap-2 bg-slate-950/80 p-1.5 rounded-2xl border border-slate-800">
+        <span class="text-[11px] uppercase tracking-wider font-bold text-slate-400 px-2">🎵 Música:</span>
+
+        <button type="button" data-track="dusan" class="music-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          Dusan <span class="text-[10px] font-normal text-amber-300">(Luis Miguel)</span>
+        </button>
+
+        <button type="button" data-track="kahoot" class="music-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          Clásico <span class="text-[10px] font-normal text-purple-300">(Kahoot)</span>
+        </button>
+
+        <button type="button" data-track="metal" class="music-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          Metal
+        </button>
+
+        <button type="button" data-track="off" id="muteBtn" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-rose-950/60 hover:bg-rose-900/60 text-rose-300 border border-rose-800/60 transition" title="Silenciar música">
+          🔇 Off
+        </button>
+
+        <div class="hidden sm:flex items-center gap-1.5 pl-1 pr-2">
+          <span class="text-[11px] text-slate-400">Vol</span>
+          <input id="volumeSlider" type="range" min="0" max="100" value="35" class="w-16 accent-indigo-500 cursor-pointer" />
+        </div>
+      </div>
+
+      <div class="hidden lg:flex items-center gap-2 bg-slate-800/90 border border-slate-700 px-4 py-2 rounded-xl">
+        <span class="text-xs text-slate-400 font-semibold">Puntaje:</span>
+        <span id="scoreDesktop" class="text-sm font-extrabold text-amber-400">0.0 / 0</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido Principal -->
+  <main class="flex-grow max-w-4xl w-full mx-auto p-4 sm:p-6 flex flex-col justify-center">
+
+    <!-- Selector de Modo / Batería de Preguntas -->
+    <div id="setupBar" class="mb-4 flex flex-wrap items-center justify-between gap-2 bg-slate-900/80 border border-slate-800 rounded-2xl p-3">
+      <div class="flex flex-wrap gap-1.5" id="modeButtons">
+        <button type="button" data-mode="all" class="mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white">
+          Multi-Cuestionario Completo (12)
+        </button>
+        <button type="button" data-mode="1. Teoría de grafos" class="mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
+          Grafos
+        </button>
+        <button type="button" data-mode="2. Relaciones de recurrencia" class="mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
+          Recurrencias
+        </button>
+        <button type="button" data-mode="3. Aritmética entera" class="mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
+          Aritmética
+        </button>
+        <button type="button" data-mode="4. Álgebra de Boole" class="mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
+          Boole
+        </button>
+        <button type="button" data-mode="5. Autómatas y Gramáticas" class="mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
+          Autómatas
+        </button>
+      </div>
+      <span id="nowPlayingLabel" class="text-xs text-slate-400 italic px-2">Audio listo — elegí una pista arriba</span>
+    </div>
+
+    <!-- Tarjeta de Pregunta -->
+    <section id="quizCard" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl flex flex-col">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <span id="qChapter" class="text-xs uppercase font-extrabold tracking-wider px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+          Capítulo
+        </span>
+        <span id="qProgressLabel" class="text-xs font-semibold text-slate-400">Pregunta 1 de 12</span>
+      </div>
+
+      <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden mb-6">
+        <div id="qProgressBar" class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 w-0 transition-all duration-300"></div>
+      </div>
+
+      <h2 id="qTitle" class="text-lg sm:text-xl font-bold text-slate-100 leading-snug mb-2"></h2>
+      <p class="text-xs text-slate-400 mb-5">Marcá todas las opciones verdaderas. Cada acierto suma +1.0 pt y cada error marcado resta -0.5 pt (mínimo 0 en la pregunta).</p>
+
+      <div id="qOptions" class="space-y-3 mb-6"></div>
+
+      <div id="qFeedback" class="hidden mb-6 p-4 rounded-xl border">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <h3 id="qFeedbackTitle" class="text-sm font-bold"></h3>
+          <span id="qFeedbackPoints" class="text-xs font-extrabold px-2.5 py-1 rounded-full"></span>
+        </div>
+        <div id="qFeedbackList" class="space-y-1.5 text-xs sm:text-sm text-slate-300"></div>
+      </div>
+
+      <div id="qHint" class="hidden mb-6 p-3.5 rounded-xl bg-amber-950/40 border border-amber-800/60 text-amber-200 text-xs"></div>
+
+      <div class="flex items-center justify-between pt-4 border-t border-slate-800 mt-auto">
+        <button id="hintToggleBtn" type="button" class="text-xs font-bold text-indigo-400 hover:text-indigo-300 transition">
+          💡 Pista
+        </button>
+        <button id="checkBtn" type="button" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm px-6 py-2.5 rounded-xl shadow-lg shadow-indigo-600/25 transition">
+          Comprobar
+        </button>
+      </div>
+    </section>
+
+    <!-- Pantalla Final: Diagnóstico de Áreas de Mejora -->
+    <section id="summaryCard" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl">
+      <div class="text-center mb-6">
+        <div class="w-16 h-16 rounded-2xl bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 flex items-center justify-center text-3xl mx-auto mb-3">
+          📋
+        </div>
+        <h2 class="text-2xl font-black text-white">Reporte de Áreas de Mejora</h2>
+        <p class="text-sm text-slate-400 mt-1">Diagnóstico por tema para enfocar tu repaso final</p>
+        <div class="mt-4 inline-block bg-slate-950 border border-slate-800 rounded-2xl px-6 py-3">
+          <span id="finalTotalScore" class="text-3xl font-black text-amber-400">0.0 / 0</span>
+          <span id="finalTotalPct" class="block text-xs font-bold text-slate-400 mt-0.5">0%</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <!-- Rendimiento por tema -->
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4">
+          <h3 class="text-sm font-bold text-slate-200 mb-3">📊 Rendimiento por capítulo</h3>
+          <div id="topicBars" class="space-y-3 text-xs"></div>
+        </div>
+
+        <!-- Áreas prioritarias de mejora -->
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4">
+          <h3 class="text-sm font-bold text-amber-300 mb-3">🎯 Áreas de mejora detectadas</h3>
+          <div id="improvementAreas" class="space-y-2.5 text-xs sm:text-sm text-slate-300"></div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button id="practiceWeakBtn" type="button" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm px-5 py-2.5 rounded-xl transition">
+          🎯 Repasar áreas débiles
+        </button>
+        <button id="shareBtn" type="button" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm px-5 py-2.5 rounded-xl border border-slate-700 transition">
+          📤 Compartir diagnóstico
+        </button>
+        <button id="retryAllBtn" type="button" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm px-6 py-2.5 rounded-xl transition">
+          Reiniciar todo
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ==========================================
+    // 1. SINTETIZADOR DE MÚSICA (WEB AUDIO API)
+    // ==========================================
+    class MusicEngine {
+      constructor() {
+        this.ctx = null;
+        this.timer = null;
+        this.currentTrack = 'off';
+        this.volume = 0.35;
+        this.step = 0;
+      }
+
+      ensureContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      setVolume(val0to100) {
+        this.volume = Math.max(0, Math.min(1, val0to100 / 100));
+      }
+
+      playTone(freq, duration, type = 'sine', gainPeak = 0.22, delay = 0) {
+        if (!this.ctx || this.volume <= 0.001 || !freq) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        const peak = gainPeak * this.volume;
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      playNoiseKick(gainPeak = 0.25) {
+        if (!this.ctx || this.volume <= 0.001) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(135, now);
+        osc.frequency.exponentialRampToValueAtTime(38, now + 0.12);
+        gain.gain.setValueAtTime(0.35 * this.volume * (gainPeak / 0.25), now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      }
+
+      stop() {
+        if (this.timer) {
+          clearInterval(this.timer);
+          this.timer = null;
+        }
+        this.currentTrack = 'off';
+        this.step = 0;
+      }
+
+      playTrack(track) {
+        this.stop();
+        if (track === 'off') {
+          document.getElementById('nowPlayingLabel').innerText = 'Música apagada';
+          return;
+        }
+        this.ensureContext();
+        this.currentTrack = track;
+        this.step = 0;
+
+        if (track === 'dusan') {
+          // Bolero/balada romántica estilo "Dusan / Luis Miguel"
+          document.getElementById('nowPlayingLabel').innerText = 'Reproduciendo: Dusan (Luis Miguel vibe)';
+          const melody = [392.00, 440.00, 493.88, 587.33, 523.25, 493.88, 440.00, 392.00, 329.63, 392.00, 440.00, 493.88, 440.00, 0, 392.00, 0];
+          const bass =   [196.00, 0, 293.66, 0, 174.61, 0, 261.63, 0, 164.81, 0, 246.94, 0, 220.00, 0, 196.00, 0];
+          this.timer = setInterval(() => {
+            const idx = this.step % melody.length;
+            if (bass[idx]) this.playTone(bass[idx], 0.36, 'triangle', 0.22);
+            if (melody[idx]) this.playTone(melody[idx], 0.34, 'sine', 0.24);
+            this.step++;
+          }, 340);
+        } else if (track === 'kahoot') {
+          // Loop energético tipo "Clásico (Kahoot)"
+          document.getElementById('nowPlayingLabel').innerText = 'Reproduciendo: Clásico (Kahoot lobby)';
+          const lead = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46, 523.25, 659.25, 783.99, 1046.50, 783.99, 659.25, 587.33, 523.25];
+          const bass = [130.81, 130.81, 196.00, 196.00, 146.83, 146.83, 220.00, 220.00, 130.81, 130.81, 196.00, 196.00, 146.83, 196.00, 130.81, 130.81];
+          this.timer = setInterval(() => {
+            const idx = this.step % lead.length;
+            if (idx % 2 === 0) this.playNoiseKick(0.22);
+            this.playTone(bass[idx], 0.16, 'square', 0.12);
+            this.playTone(lead[idx], 0.18, 'sawtooth', 0.13);
+            this.step++;
+          }, 210);
+        } else if (track === 'metal') {
+          // Riff pesado de "Metal"
+          document.getElementById('nowPlayingLabel').innerText = 'Reproduciendo: Metal riff';
+          const riff = [82.41, 82.41, 98.00, 82.41, 110.00, 103.83, 82.41, 73.42, 82.41, 82.41, 123.47, 110.00, 98.00, 82.41, 73.42, 65.41];
+          this.timer = setInterval(() => {
+            const idx = this.step % riff.length;
+            this.playNoiseKick(0.28);
+            this.playTone(riff[idx], 0.16, 'sawtooth', 0.22);
+            this.playTone(riff[idx] * 1.498, 0.16, 'square', 0.11); // Quinta power chord
+            this.step++;
+          }, 185);
+        }
+      }
+    }
+
+    const music = new MusicEngine();
+
+    document.querySelectorAll('.music-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const track = btn.dataset.track;
+        document.querySelectorAll('.music-btn').forEach(b => {
+          b.classList.remove('ring-2', 'ring-indigo-400', 'bg-indigo-600', 'text-white');
+        });
+        if (track !== 'off') {
+          btn.classList.add('ring-2', 'ring-indigo-400', 'bg-indigo-600', 'text-white');
+        }
+        music.playTrack(track);
+      });
+    });
+
+    document.getElementById('volumeSlider').addEventListener('input', (e) => {
+      music.setVolume(e.target.value);
+    });
+
+    // ==========================================
+    // 2. BANCO DE PREGUNTAS (CAPÍTULOS 1 A 5)
+    // ==========================================
+    const questionBank = [
+      {
+        id: 1,
+        capitulo: "1. Teoría de grafos",
+        areaMejora: "Propiedades de grados, regularidad y familias de grafos ($K_n, C_n, S_n, W_n$)",
+        pregunta: "¿Cuáles afirmaciones sobre familias especiales de grafos y grados son verdaderas?",
+        pista: String.raw`Recordá: $2|E| = \sum gr(v)$. En $W_n$ hay $n$ aristas del ciclo más $n$ aristas al centro.`,
+        opciones: [
+          { texto: String.raw`El grafo completo $K_n$ es $(n-1)$-regular y tiene $\frac{n(n-1)}{2}$ aristas.`, correcta: true, justificacion: String.raw`Correcta: cada vértice se conecta con los otros $n-1$.` },
+          { texto: String.raw`El grafo estrella $S_n$ es siempre $2$-regular para todo $n \ge 2$.`, correcta: false, justificacion: String.raw`Falsa: el centro tiene grado $n$ y los periféricos tienen grado $1$.` },
+          { texto: String.raw`El grafo rueda $W_n$ ($n \ge 3$) tiene $n+1$ vértices y $2n$ aristas.`, correcta: true, justificacion: String.raw`Correcta: suma un vértice central y $n$ aristas radiales a $C_n$.` },
+          { texto: String.raw`En todo grafo no dirigido, la cantidad de vértices de grado impar es siempre par.`, correcta: true, justificacion: String.raw`Correcta: corolario del lema del apretón de manos.` }
+        ]
+      },
+      {
+        id: 2,
+        capitulo: "1. Teoría de grafos",
+        areaMejora: "Recorridos vs. circuitos eulerianos y aristas de corte",
+        pregunta: "Sobre recorridos, circuitos eulerianos y cortes en un grafo conexo:",
+        pista: String.raw`Recorrido = sin repetir aristas. Circuito = recorrido cerrado. Corte = quitarla aumenta componentes.`,
+        opciones: [
+          { texto: String.raw`Admite circuito euleriano si y solo si es conexo y todos sus vértices tienen grado par.`, correcta: true, justificacion: String.raw`Correcta: Proposición 1.5.` },
+          { texto: String.raw`Admite recorrido euleriano abierto (sin volver al inicio) si y solo si es conexo y tiene exactamente dos vértices de grado impar.`, correcta: true, justificacion: String.raw`Correcta: Proposición 1.6.` },
+          { texto: String.raw`Una arista es de corte si y solo si no pertenece a ningún ciclo.`, correcta: true, justificacion: String.raw`Correcta: Teorema 1.4.` },
+          { texto: String.raw`Un grafo con 4 vértices de grado impar admite un recorrido euleriano.`, correcta: false, justificacion: String.raw`Falsa: con 4 o más vértices impares no existe ni recorrido ni circuito euleriano.` }
+        ]
+      },
+      {
+        id: 3,
+        capitulo: "1. Teoría de grafos",
+        areaMejora: "Planaridad (Fórmula de Euler y Kuratowski) y árboles recubridores",
+        pista: String.raw`Cuidado con distinguir condición necesaria de necesaria y suficiente.`,
+        opciones: [
+          { texto: String.raw`El Teorema de Kuratowski da una condición necesaria y suficiente para la planaridad ($K_5$ o $K_{3,3}$ homeomorfos).`, correcta: true, justificacion: String.raw`Correcta: Teorema 1.13.` },
+          { texto: String.raw`Si un grafo conexo sin bucles cumple $A \le 3V - 6$, entonces necesariamente es plano.`, correcta: false, justificacion: String.raw`Falsa: es condición necesaria, no suficiente (ej. $K_{3,3}$).` },
+          { texto: String.raw`Un árbol $m$-ario completo con $R$ nodos de ramificación tiene $V = mR + 1$ vértices.`, correcta: true, justificacion: String.raw`Correcta: Teorema 1.15.` },
+          { texto: String.raw`Kruskal y Prim son algoritmos voraces que obtienen árboles recubridores minimales de peso mínimo global.`, correcta: true, justificacion: String.raw`Correcta: ambos garantizan peso mínimo total.` }
+        ]
+      },
+      {
+        id: 4,
+        capitulo: "2. Relaciones de recurrencia",
+        areaMejora: "Orden de recurrencia, RLCC homogéneas y raíces de la ecuación característica",
+        pista: String.raw`En orden 2 con raíz doble $r_1$, aparece un factor $n$ acompañando a $\alpha_2$.`,
+        opciones: [
+          { texto: String.raw`La recurrencia $a_{n+1} = a_n \cdot a_{n-2}$ es de orden 3.`, correcta: true, justificacion: String.raw`Correcta: abarca 3 pasos hacia atrás.` },
+          { texto: String.raw`Si la ecuación característica de orden 2 tiene raíz doble $r_1$, la solución general es $a_n = (\alpha_1 + n\alpha_2)r_1^n$.`, correcta: true, justificacion: String.raw`Correcta: regla de multiplicidad doble.` },
+          { texto: String.raw`$a_n = n \cdot a_{n-1}$ es una recurrencia lineal con coeficientes constantes.`, correcta: false, justificacion: String.raw`Falsa: el coeficiente $n$ no es constante.` },
+          { texto: String.raw`Para tener solución única en una recurrencia de orden $k$, hacen falta $k$ condiciones iniciales.`, correcta: true, justificacion: String.raw`Correcta: garantiza unicidad.` }
+        ]
+      },
+      {
+        id: 5,
+        capitulo: "2. Relaciones de recurrencia",
+        areaMejora: "Recurrencias no homogéneas ($a_n^h + a_n^p$) y complejidad algorítmica",
+        pista: String.raw`Las condiciones iniciales se evalúan sobre la solución total $a_n = a_n^h + a_n^p$.`,
+        opciones: [
+          { texto: String.raw`La solución general de una RLCC no homogénea es $a_n = a_n^h + a_n^p$.`, correcta: true, justificacion: String.raw`Correcta: suma de homogénea asociada más solución particular.` },
+          { texto: String.raw`Las constantes $\alpha_i$ de $a_n^h$ se calculan antes de sumar $a_n^p$.`, correcta: false, justificacion: String.raw`Falsa: se aplican al final sobre $a_n^h + a_n^p$.` },
+          { texto: String.raw`El ordenamiento por burbuja realiza $\frac{n(n-1)}{2}$ comparaciones, lo que corresponde a $\mathcal{O}(n^2)$.`, correcta: true, justificacion: String.raw`Correcta: complejidad cuadrática.` },
+          { texto: String.raw`El algoritmo recursivo simple de Fibonacci tiene complejidad lineal $\mathcal{O}(n)$.`, correcta: false, justificacion: String.raw`Falsa: su complejidad es exponencial $\mathcal{O}\!\left(\left(\frac{1+\sqrt{5}}{2}\right)^n\right)$.` }
+        ]
+      },
+      {
+        id: 6,
+        capitulo: "3. Aritmética entera",
+        areaMejora: "Divisibilidad, mcd/mcm y ecuaciones diofánticas ($ax + by = c$)",
+        pista: String.raw`Tiene solución entera $\iff \operatorname{mcd}(a,b) \mid c$. El $0$ nunca es divisor de nadie.`,
+        opciones: [
+          { texto: String.raw`Dos enteros son coprimos si y solo si $\operatorname{mcd}(a,b) = 1$.`, correcta: true, justificacion: String.raw`Correcta: definición de coprimos.` },
+          { texto: String.raw`Para enteros positivos se cumple $a \cdot b = \operatorname{mcd}(a,b) \cdot \operatorname{mcm}(a,b)$.`, correcta: true, justificacion: String.raw`Correcta: Proposición 3.5.` },
+          { texto: String.raw`La ecuación diofántica $ax + by = c$ tiene solución entera si y solo si $\operatorname{mcd}(a,b)$ divide a $c$.`, correcta: true, justificacion: String.raw`Correcta: Teorema 3.7.` },
+          { texto: String.raw`El número $0$ divide a cualquier entero.`, correcta: false, justificacion: String.raw`Falsa: el $0$ queda excluido como divisor; todo entero no nulo divide a $0$.` }
+        ]
+      },
+      {
+        id: 7,
+        capitulo: "3. Aritmética entera",
+        areaMejora: "Inverso modular, Teorema Chino del Resto y criptografía RSA",
+        pista: String.raw`Inverso módulo $m \iff \operatorname{mcd}(a,m) = 1$. En RSA, $d$ es inverso de $e$ módulo $(p-1)(q-1)$.`,
+        opciones: [
+          { texto: String.raw`Un entero $a$ tiene inverso multiplicativo módulo $m$ si y solo si $\operatorname{mcd}(a,m) = 1$.`, correcta: true, justificacion: String.raw`Correcta: Proposición 3.13.` },
+          { texto: String.raw`El Teorema Chino del Resto exige que los módulos sean coprimos dos a dos.`, correcta: true, justificacion: String.raw`Correcta: Teorema 3.15.` },
+          { texto: String.raw`En RSA, la clave privada $d$ es el inverso de $e$ módulo $(p-1)(q-1)$.`, correcta: true, justificacion: String.raw`Correcta: por Pequeño Teorema de Fermat y TCR.` },
+          { texto: String.raw`En cualquier congruencia $a \equiv b \pmod m$ se puede dividir ambos lados por cualquier divisor común sin importar $\operatorname{mcd}(c,m)$.`, correcta: false, justificacion: String.raw`Falsa: solo si $\operatorname{mcd}(c,m) = 1$.` }
+        ]
+      },
+      {
+        id: 8,
+        capitulo: "4. Álgebra de Boole",
+        areaMejora: "Axiomas booleanos, dualidad, De Morgan y completitud funcional",
+        pista: String.raw`El dual intercambia $+$ por $\cdot$ y $0$ por $1$.`,
+        opciones: [
+          { texto: String.raw`Se cumple la ley distributiva de la suma respecto del producto: $x + yz = (x+y)(x+z)$.`, correcta: true, justificacion: String.raw`Correcta: propiedad del Álgebra de Boole.` },
+          { texto: String.raw`El dual de $x + xy = x$ es $x(x+y) = x$.`, correcta: true, justificacion: String.raw`Correcta: Teorema de Dualidad.` },
+          { texto: String.raw`Por De Morgan, $\overline{x+y} = \bar{x}\bar{y}$ y $\overline{xy} = \bar{x}+\bar{y}$.`, correcta: true, justificacion: String.raw`Correcta: leyes de De Morgan.` },
+          { texto: String.raw`La operación OR por sí sola es funcionalmente completa.`, correcta: false, justificacion: String.raw`Falsa: NAND y NOR son funcionalmente completas por sí solas, OR no.` }
+        ]
+      },
+      {
+        id: 9,
+        capitulo: "4. Álgebra de Boole",
+        areaMejora: "Mintérminos (FND), maxtérminos (FNC) y mapas de Karnaugh",
+        pista: String.raw`Mintérmino vale 1 en una sola fila; maxtérmino vale 0 en una sola fila.`,
+        opciones: [
+          { texto: String.raw`Cada mintérmino de la FND vale $1$ en exactamente una $n$-upla.`, correcta: true, justificacion: String.raw`Correcta: conjunción fundamental.` },
+          { texto: String.raw`Cada maxtérmino de la FNC vale $0$ en exactamente una $n$-upla.`, correcta: true, justificacion: String.raw`Correcta: disyunción fundamental.` },
+          { texto: String.raw`En Karnaugh, celdas adyacentes difieren en el valor de una sola variable.`, correcta: true, justificacion: String.raw`Correcta: ordenamiento en código Gray.` },
+          { texto: String.raw`La precedencia estándar en expresiones booleanas es suma primero, luego producto y último complemento.`, correcta: false, justificacion: String.raw`Falsa: el orden es complemento, luego producto y por último suma.` }
+        ]
+      },
+      {
+        id: 10,
+        capitulo: "5. Autómatas y Gramáticas",
+        areaMejora: "AFD vs. AFN, Expresiones Regulares y Jerarquía de Chomsky",
+        pista: String.raw`AFD y AFN tienen el mismo poder (lenguajes regulares). Los AP agregan pila (libres de contexto).`,
+        opciones: [
+          { texto: String.raw`Los AFD y AFN reconocen exactamente los lenguajes regulares.`, correcta: true, justificacion: String.raw`Correcta: equivalencia por construcción de subconjuntos.` },
+          { texto: String.raw`Un AFD puede reconocer $\{0^n 1^n : n \ge 1\}$.`, correcta: false, justificacion: String.raw`Falsa: un AFD tiene memoria finita y no puede contar $n$ arbitrario.` },
+          { texto: String.raw`Un Autómata a Pila reconoce lenguajes independientes de contexto (Tipo 2).`, correcta: true, justificacion: String.raw`Correcta: usa memoria LIFO (pila).` },
+          { texto: String.raw`Las gramáticas regulares corresponden al Tipo 3 de Chomsky.`, correcta: true, justificacion: String.raw`Correcta: producciones restringidas regulares.` }
+        ]
+      },
+      {
+        id: 11,
+        capitulo: "5. Autómatas y Gramáticas",
+        areaMejora: "Máquinas de Turing, lenguajes recursivos vs. RE y Problema de la Parada",
+        pista: String.raw`Recursivo = siempre se detiene. El Problema de la Parada es indecidible.`,
+        opciones: [
+          { texto: String.raw`La Máquina de Turing cuenta con una cinta infinita de lectura y escritura.`, correcta: true, justificacion: String.raw`Correcta: modelo general de cómputo.` },
+          { texto: String.raw`Un lenguaje recursivo (decidible) cuenta con una MT que siempre se detiene (acepta o rechaza).`, correcta: true, justificacion: String.raw`Correcta: terminación garantizada.` },
+          { texto: String.raw`El Problema de la Parada es decidible mediante una MT multicinta.`, correcta: false, justificacion: String.raw`Falsa: el Problema de la Parada es indecidible y las MT multicinta tienen el mismo poder que una MT estándar.` },
+          { texto: String.raw`La Tesis de Church-Turing vincula el cómputo algorítmico intuitivo con las Máquinas de Turing.`, correcta: true, justificacion: String.raw`Correcta: hipótesis fundacional de computabilidad.` }
+        ]
+      },
+      {
+        id: 12,
+        capitulo: "1. Teoría de grafos",
+        areaMejora: "Caminos mínimos (Dijkstra) y conexión dirigida / fuertemente conexa",
+        pista: String.raw`Dijkstra requiere pesos no negativos; fuertemente conexo exige ida y vuelta dirigida.`,
+        opciones: [
+          { texto: String.raw`Un grafo dirigido es fuertemente conexo si entre todo par de vértices existe camino dirigido en ambos sentidos.`, correcta: true, justificacion: String.raw`Correcta: definición de fuerte conexión.` },
+          { texto: String.raw`El algoritmo de Dijkstra funciona sin restricciones incluso con aristas de peso negativo.`, correcta: false, justificacion: String.raw`Falsa: exige pesos no negativos; con negativos se usa Bellman-Ford.` },
+          { texto: String.raw`En la matriz de adyacencia $A$, la entrada $(i,j)$ de $A^m$ indica la cantidad de caminos de longitud $m$ entre $v_i$ y $v_j$.`, correcta: true, justificacion: String.raw`Correcta: propiedad de potencias de la matriz de adyacencia.` },
+          { texto: String.raw`Todo grafo torneo admite al menos un camino hamiltoniano dirigido.`, correcta: true, justificacion: String.raw`Correcta: resultado clásico de grafos torneo.` }
+        ]
+      }
+    ];
+
+    let activePool = [...questionBank];
+    let currentIdx = 0;
+    let selectedIndices = new Set();
+    let totalEarned = 0;
+    let totalMax = 0;
+    let checked = false;
+    let statsByChapter = {};
+
+    const qChapter = document.getElementById('qChapter');
+    const qProgressLabel = document.getElementById('qProgressLabel');
+    const qProgressBar = document.getElementById('qProgressBar');
+    const qTitle = document.getElementById('qTitle');
+    const qOptions = document.getElementById('qOptions');
+    const qFeedback = document.getElementById('qFeedback');
+    const qFeedbackTitle = document.getElementById('qFeedbackTitle');
+    const qFeedbackPoints = document.getElementById('qFeedbackPoints');
+    const qFeedbackList = document.getElementById('qFeedbackList');
+    const qHint = document.getElementById('qHint');
+    const hintToggleBtn = document.getElementById('hintToggleBtn');
+    const checkBtn = document.getElementById('checkBtn');
+    const scoreDesktop = document.getElementById('scoreDesktop');
+    const scoreMobile = document.getElementById('scoreMobile');
+    const quizCard = document.getElementById('quizCard');
+    const summaryCard = document.getElementById('summaryCard');
+
+    function renderMath(el) {
+      if (typeof window.renderMathInElement === 'function') {
+        window.renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function updateScoreUI() {
+      const txt = `${totalEarned.toFixed(1)} / ${totalMax}`;
+      scoreDesktop.innerText = txt;
+      scoreMobile.innerText = txt;
+    }
+
+    function startSession(customPool = null) {
+      activePool = customPool ? [...customPool] : [...questionBank];
+      currentIdx = 0;
+      totalEarned = 0;
+      totalMax = activePool.reduce((sum, q) => sum + q.opciones.filter(o => o.correcta).length, 0);
+      statsByChapter = {};
+
+      activePool.forEach(q => {
+        const maxQ = q.opciones.filter(o => o.correcta).length;
+        if (!statsByChapter[q.capitulo]) {
+          statsByChapter[q.capitulo] = { earned: 0, max: 0, areas: new Set() };
+        }
+        statsByChapter[q.capitulo].max += maxQ;
+        statsByChapter[q.capitulo].areas.add(q.areaMejora);
+      });
+
+      updateScoreUI();
+      summaryCard.classList.add('hidden');
+      quizCard.classList.remove('hidden');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      checked = false;
+      selectedIndices.clear();
+      qFeedback.classList.add('hidden');
+      qHint.classList.add('hidden');
+
+      const q = activePool[currentIdx];
+      qChapter.innerText = q.capitulo;
+      qProgressLabel.innerText = `Pregunta ${currentIdx + 1} de ${activePool.length}`;
+      qProgressBar.style.width = `${(currentIdx / activePool.length) * 100}%`;
+      qTitle.innerHTML = q.pregunta;
+      qHint.innerHTML = `<strong>Pista:</strong> ${q.pista}`;
+
+      qOptions.innerHTML = '';
+      q.opciones.forEach((op, i) => {
+        const card = document.createElement('div');
+        card.className = 'option-card cursor-pointer border border-slate-700 bg-slate-800/70 hover:border-indigo-400 p-4 rounded-xl flex items-start gap-3 select-none';
+        card.innerHTML = `
+          <div class="box mt-0.5 w-5 h-5 rounded-md border border-slate-500 bg-slate-900 flex items-center justify-center text-xs font-black text-white shrink-0"></div>
+          <div class="text-xs sm:text-sm text-slate-100 leading-relaxed">${op.texto}</div>
+        `;
+        card.addEventListener('click', () => {
+          if (checked) return;
+          const box = card.querySelector('.box');
+          if (selectedIndices.has(i)) {
+            selectedIndices.delete(i);
+            card.classList.remove('border-indigo-500', 'bg-indigo-950/40');
+            box.classList.remove('bg-indigo-600', 'border-indigo-500');
+            box.innerHTML = '';
+          } else {
+            selectedIndices.add(i);
+            card.classList.add('border-indigo-500', 'bg-indigo-950/40');
+            box.classList.add('bg-indigo-600', 'border-indigo-500');
+            box.innerHTML = '✓';
+          }
+        });
+        qOptions.appendChild(card);
+      });
+
+      checkBtn.innerText = 'Comprobar';
+      renderMath(quizCard);
+    }
+
+    hintToggleBtn.addEventListener('click', () => {
+      qHint.classList.toggle('hidden');
+      renderMath(qHint);
+    });
+
+    checkBtn.addEventListener('click', () => {
+      if (!checked) {
+        if (selectedIndices.size === 0) {
+          alert('Seleccioná al menos una opción.');
+          return;
+        }
+        evaluateCurrent();
+      } else {
+        currentIdx++;
+        if (currentIdx < activePool.length) {
+          renderQuestion();
+        } else {
+          showDiagnosis();
+        }
+      }
+    });
+
+    function evaluateCurrent() {
+      checked = true;
+      const q = activePool[currentIdx];
+      const maxQ = q.opciones.filter(o => o.correcta).length;
+
+      // Conteo individual por opción
+      let pts = 0;
+      q.opciones.forEach((op, i) => {
+        const picked = selectedIndices.has(i);
+        if (op.correcta && picked) pts += 1;
+        else if (!op.correcta && picked) pts = Math.max(0, pts - 0.5);
+      });
+
+      totalEarned += pts;
+      statsByChapter[q.capitulo].earned += pts;
+      updateScoreUI();
+
+      qFeedback.classList.remove('hidden');
+      qFeedbackPoints.innerText = `+${pts.toFixed(1)} / ${maxQ} pts`;
+
+      if (pts === maxQ) {
+        qFeedbackTitle.innerText = '¡Perfecto!';
+        qFeedbackTitle.className = 'text-sm font-bold text-emerald-400';
+        qFeedbackPoints.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700';
+        qFeedback.className = 'mb-6 p-4 rounded-xl border bg-emerald-950/35 border-emerald-800';
+      } else if (pts > 0) {
+        qFeedbackTitle.innerText = 'Parcialmente bien (crédito individual sumado)';
+        qFeedbackTitle.className = 'text-sm font-bold text-amber-300';
+        qFeedbackPoints.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-950 text-amber-300 border border-amber-700';
+        qFeedback.className = 'mb-6 p-4 rounded-xl border bg-amber-950/35 border-amber-800';
+      } else {
+        qFeedbackTitle.innerText = 'Sin puntos en esta pregunta';
+        qFeedbackTitle.className = 'text-sm font-bold text-rose-400';
+        qFeedbackPoints.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-rose-950 text-rose-300 border border-rose-700';
+        qFeedback.className = 'mb-6 p-4 rounded-xl border bg-rose-950/35 border-rose-800';
+      }
+
+      qFeedbackList.innerHTML = '';
+      const cards = qOptions.children;
+      q.opciones.forEach((op, i) => {
+        cards[i].classList.add('locked');
+        if (op.correcta) {
+          cards[i].classList.add('border-emerald-500', 'bg-emerald-950/25');
+        } else if (selectedIndices.has(i)) {
+          cards[i].classList.add('border-rose-500', 'bg-rose-950/25');
+        }
+
+        const p = document.createElement('p');
+        p.innerHTML = `<strong class="${op.correcta ? 'text-emerald-400' : 'text-rose-400'}">${op.correcta ? '[V]' : '[F]'} Opción ${i + 1}:</strong> ${op.justificacion}`;
+        qFeedbackList.appendChild(p);
+      });
+
+      checkBtn.innerText = currentIdx === activePool.length - 1 ? 'Ver áreas de mejora' : 'Siguiente →';
+      renderMath(qFeedback);
+    }
+
+    function showDiagnosis() {
+      qProgressBar.style.width = '100%';
+      quizCard.classList.add('hidden');
+      summaryCard.classList.remove('hidden');
+
+      const pct = totalMax > 0 ? Math.round((totalEarned / totalMax) * 100) : 0;
+      document.getElementById('finalTotalScore').innerText = `${totalEarned.toFixed(1)} / ${totalMax}`;
+      document.getElementById('finalTotalPct').innerText = `${pct}% del puntaje total`;
+
+      if (pct >= 75 && typeof confetti === 'function') {
+        confetti({ particleCount: 90, spread: 65, origin: { y: 0.6 } });
+      }
+
+      const topicBars = document.getElementById('topicBars');
+      const improvementAreas = document.getElementById('improvementAreas');
+      topicBars.innerHTML = '';
+      improvementAreas.innerHTML = '';
+
+      const weakChapters = [];
+
+      Object.entries(statsByChapter).forEach(([chap, info]) => {
+        const cPct = info.max > 0 ? Math.round((info.earned / info.max) * 100) : 0;
+        const barColor = cPct >= 75 ? 'bg-emerald-500' : cPct >= 50 ? 'bg-amber-400' : 'bg-rose-500';
+
+        const div = document.createElement('div');
+        div.innerHTML = `
+          <div class="flex justify-between font-semibold mb-1">
+            <span>${chap}</span>
+            <span>${info.earned.toFixed(1)}/${info.max} (${cPct}%)</span>
+          </div>
+          <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+            <div class="${barColor} h-full" style="width:${cPct}%"></div>
+          </div>
+        `;
+        topicBars.appendChild(div);
+
+        if (cPct < 75) {
+          weakChapters.push(chap);
+          info.areas.forEach(area => {
+            const item = document.createElement('div');
+            item.className = 'p-2.5 rounded-lg bg-slate-900 border border-slate-800';
+            item.innerHTML = `<span class="font-bold text-amber-300">${chap}:</span> ${area}`;
+            improvementAreas.appendChild(item);
+          });
+        }
+      });
+
+      if (weakChapters.length === 0) {
+        improvementAreas.innerHTML = `<p class="text-emerald-400 font-semibold">¡Excelente nivel en todos los capítulos evaluados! Solo hacé repasos rápidos de definiciones "si y solo si".</p>`;
+      }
+
+      document.getElementById('practiceWeakBtn').onclick = () => {
+        if (weakChapters.length === 0) {
+          startSession();
+        } else {
+          const weakPool = questionBank.filter(q => weakChapters.includes(q.capitulo));
+          startSession(weakPool);
+        }
+      };
+
+      renderMath(summaryCard);
+    }
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-btn').forEach(b => {
+          b.className = 'mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700';
+        });
+        btn.className = 'mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white';
+        const mode = btn.dataset.mode;
+        if (mode === 'all') startSession();
+        else startSession(questionBank.filter(q => q.capitulo === mode));
+      });
+    });
+
+    document.getElementById('retryAllBtn').addEventListener('click', () => startSession());
+
+    document.getElementById('shareBtn').addEventListener('click', () => {
+      const pct = totalMax > 0 ? Math.round((totalEarned / totalMax) * 100) : 0;
+      const msg = `Saqué ${totalEarned.toFixed(1)}/${totalMax} (${pct}%) en el Multi-Cuestionario de Matemática Discreta.`;
+      if (navigator.share) {
+        navigator.share({ title: 'Multi-Cuestionario Discreta', text: msg, url: window.location.href });
+      } else {
+        navigator.clipboard.writeText(msg);
+        alert('¡Resultado copiado al portapapeles!');
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      startSession();
+    });
+  </script>
+</body>
+</html>
