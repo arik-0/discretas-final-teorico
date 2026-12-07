@@ -605,7 +605,7 @@
       qChapter.innerText = q.capitulo;
       qProgressLabel.innerText = `Pregunta ${currentIdx + 1} de ${activePool.length}`;
       qProgressBar.style.width = `${(currentIdx / activePool.length) * 100}%`;
-      qTitle.innerHTML = q.pregunta;
+	qTitle.innerHTML = q.pregunta || q.title || "Pregunta:";
       qHint.innerHTML = `<strong>Pista:</strong> ${q.pista}`;
 
       qOptions.innerHTML = '';
