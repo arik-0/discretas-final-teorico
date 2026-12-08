@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Multi-Cuestionario Discreta + SoundCloud Music</title>
+  <title>Discreta Battle | Multi-Cuestionario Randomizado</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- KaTeX for math formulas -->
+  <!-- KaTeX -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
 
-  <!-- Canvas Confetti -->
+  <!-- Confetti -->
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
   <!-- SoundCloud Widget API -->
@@ -26,7 +26,7 @@
 </head>
 <body class="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-indigo-500 selection:text-white">
 
-  <!-- Barra Superior de Navegación -->
+  <!-- Header -->
   <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur border-b border-slate-800">
     <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
       <div class="flex items-center justify-between">
@@ -38,10 +38,10 @@
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight flex items-center gap-2">
               Discreta Battle
               <span class="text-[10px] uppercase font-black px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/30">
-                SoundCloud
+                Random Mode
               </span>
             </h1>
-            <p class="text-xs text-slate-400">Examen Final Teórico • Crédito parcial + Diagnóstico</p>
+            <p class="text-xs text-slate-400">Examen Final Teórico • Banco Expandido con Shuffle Total</p>
           </div>
         </div>
 
@@ -50,31 +50,26 @@
         </div>
       </div>
 
-      <!-- Selector de Temas SoundCloud -->
+      <!-- Selector SoundCloud -->
       <div class="flex flex-wrap items-center gap-1.5 bg-slate-950/90 p-1.5 rounded-2xl border border-slate-800">
         <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-2">Música:</span>
 
-        <!-- Dusan (Luis Miguel) -->
         <button type="button" onclick="playPreset('dusan')" id="btn-dusan" class="sc-track-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
           <span>☀️</span> Dusan <span class="text-[10px] text-amber-300 font-normal">(Luis Miguel)</span>
         </button>
 
-        <!-- Clásico (Kahoot) -->
         <button type="button" onclick="playPreset('kahoot')" id="btn-kahoot" class="sc-track-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
           <span>🎉</span> Clásico <span class="text-[10px] text-purple-300 font-normal">(Kahoot)</span>
         </button>
 
-        <!-- Metal -->
         <button type="button" onclick="playPreset('metal')" id="btn-metal" class="sc-track-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
           <span>⚡</span> Metal
         </button>
 
-        <!-- Botón Pausa / Play -->
         <button type="button" onclick="togglePlayPause()" id="btnPlayPause" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-950/70 hover:bg-indigo-900/70 text-indigo-300 border border-indigo-800/60 transition" title="Pausar / Reanudar">
           ⏸️
         </button>
 
-        <!-- Botón Custom URL -->
         <button type="button" onclick="toggleCustomModal()" class="px-2 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-400 border border-slate-700 transition" title="Poner otro link de SoundCloud">
           🔗
         </button>
@@ -86,7 +81,7 @@
       </div>
     </div>
 
-    <!-- Barra de Estado y Reproductor SoundCloud -->
+    <!-- Barra de Estado SoundCloud -->
     <div id="playerBar" class="bg-slate-900 border-t border-slate-800 px-4 py-2">
       <div class="max-w-5xl mx-auto flex items-center justify-between text-xs">
         <div class="flex items-center gap-2 overflow-hidden text-ellipsis whitespace-nowrap">
@@ -114,14 +109,14 @@
     </div>
   </header>
 
-  <!-- Modal para link personalizado de SoundCloud -->
+  <!-- Modal custom SoundCloud URL -->
   <div id="customUrlModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl p-6 max-w-md w-full shadow-2xl">
       <h3 class="text-base font-bold text-white mb-2 flex items-center gap-2">
         <span>🔗</span> Cargar link de SoundCloud
       </h3>
       <p class="text-xs text-slate-400 mb-4">
-        Pegá cualquier enlace público de SoundCloud:
+        Pegá cualquier link público de SoundCloud (canción o playlist):
       </p>
       <input
         id="customScInput"
@@ -140,32 +135,43 @@
     </div>
   </div>
 
-  <!-- Contenedor Principal del Cuestionario -->
+  <!-- Contenedor Principal -->
   <main class="flex-grow max-w-4xl w-full mx-auto p-4 sm:p-6 flex flex-col justify-center">
 
-    <!-- Filtro de Batería de Preguntas -->
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-2 bg-slate-900/80 border border-slate-800 rounded-2xl p-3">
+    <!-- Configuración de Partida / Filtro -->
+    <div class="mb-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex flex-wrap gap-1.5" id="modeButtons">
         <button type="button" data-mode="all" class="mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white">
-          Multi-Cuestionario Completo (12)
+          🎲 Todos los Capítulos
         </button>
         <button type="button" data-mode="1. Teoría de grafos" class="mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
-          Grafos
+          1. Grafos
         </button>
         <button type="button" data-mode="2. Relaciones de recurrencia" class="mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
-          Recurrencias
+          2. Recurrencias
         </button>
         <button type="button" data-mode="3. Aritmética entera" class="mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
-          Aritmética
+          3. Aritmética
         </button>
         <button type="button" data-mode="4. Álgebra de Boole" class="mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
-          Boole
+          4. Boole
         </button>
         <button type="button" data-mode="5. Autómatas y Gramáticas" class="mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
-          Autómatas
+          5. Autómatas
         </button>
       </div>
-      <span class="text-xs text-slate-500 italic hidden sm:block">Crédito parcial activo</span>
+
+      <div class="flex items-center gap-2 text-xs">
+        <span class="text-slate-400 font-medium">Largo:</span>
+        <select id="poolSizeSelect" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1 text-slate-200 text-xs font-bold focus:outline-none focus:border-indigo-500 cursor-pointer">
+          <option value="10">10 preguntas</option>
+          <option value="15">15 preguntas</option>
+          <option value="all" selected>Banco Completo</option>
+        </select>
+        <button type="button" onclick="shuffleAndRestart()" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-bold transition flex items-center gap-1" title="Mezclar de nuevo">
+          🔄 Shuffle
+        </button>
+      </div>
     </div>
 
     <!-- Tarjeta de Pregunta -->
@@ -174,7 +180,7 @@
         <span id="qChapter" class="text-xs uppercase font-extrabold tracking-wider px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
           Capítulo
         </span>
-        <span id="qProgressLabel" class="text-xs font-semibold text-slate-400">Pregunta 1 de 12</span>
+        <span id="qProgressLabel" class="text-xs font-semibold text-slate-400">Pregunta 1 de 20</span>
       </div>
 
       <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden mb-6">
@@ -182,7 +188,7 @@
       </div>
 
       <h2 id="qTitle" class="text-lg sm:text-xl font-bold text-slate-100 leading-snug mb-2"></h2>
-      <p class="text-xs text-slate-400 mb-5">Marcá todas las opciones verdaderas. Cada acierto suma +1.0 pt y cada error marcado resta -0.5 pt (mínimo 0 en la pregunta).</p>
+      <p class="text-xs text-slate-400 mb-5">Selecciona todas las opciones que consideres correctas. (+1.0 pt acierto, -0.5 pt error marcado, mínimo 0).</p>
 
       <div id="qOptions" class="space-y-3 mb-6"></div>
 
@@ -248,12 +254,12 @@
   </main>
 
   <footer class="py-4 text-center text-xs text-slate-500 border-t border-slate-800">
-    Matemática Discreta • SoundCloud Widget API • Listo para Vercel
+    Matemática Discreta • Modo Randomizado Total • Listo para Vercel
   </footer>
 
   <script>
     // ==========================================
-    // 1. CONTROLADOR DE SOUNDCLOUD WIDGET API
+    // 1. SOUNDCLOUD WIDGET API
     // ==========================================
     const SC_PRESETS = {
       dusan: {
@@ -293,9 +299,7 @@
               hide_related: true,
               show_comments: false,
               show_user: true,
-              callback: () => {
-                scWidget.play();
-              }
+              callback: () => scWidget.play()
             });
           }
         });
@@ -320,9 +324,7 @@
           hide_related: true,
           show_comments: false,
           show_user: true,
-          callback: () => {
-            scWidget.play();
-          }
+          callback: () => scWidget.play()
         });
       } else {
         pendingLoadUrl = url;
@@ -346,9 +348,7 @@
     }
 
     function togglePlayPause() {
-      if (scWidget) {
-        scWidget.toggle();
-      }
+      if (scWidget) scWidget.toggle();
     }
 
     function toggleWidgetVisual() {
@@ -379,158 +379,346 @@
     }
 
     // ==========================================
-    // 2. BANCO DE PREGUNTAS (12 PREGUNTAS CLAVE)
+    // 2. BANCO DE PREGUNTAS EXPANDIDO (24 PREGUNTAS)
     // ==========================================
-    const questionBank = [
+    const masterQuestionBank = [
+      // --- CAPÍTULO 1: TEORÍA DE GRAFOS ---
       {
         id: 1,
         capitulo: "1. Teoría de grafos",
-        areaMejora: "Propiedades de grados, regularidad y familias de grafos ($K_n, C_n, S_n, W_n$)",
-        pregunta: "¿Cuáles afirmaciones sobre familias especiales de grafos y grados son verdaderas?",
-        pista: String.raw`Recordá: $2|E| = \sum gr(v)$. En $W_n$ hay $n$ aristas del ciclo más $n$ aristas al centro.`,
+        areaMejora: "Lema del apretón de manos y familias notables ($K_n, C_n, S_n, W_n$)",
+        pregunta: "¿Cuáles afirmaciones sobre familias notables de grafos y suma de grados son verdaderas?",
+        pista: String.raw`Recordá: $\sum gr(v) = 2|E|$. En $K_n$ cada nodo tiene grado $n-1$.`,
         opciones: [
-          { texto: String.raw`El grafo completo $K_n$ es $(n-1)$-regular y tiene $\frac{n(n-1)}{2}$ aristas.`, correcta: true, justificacion: String.raw`Correcta: cada vértice se conecta con los otros $n-1$.` },
-          { texto: String.raw`El grafo estrella $S_n$ es siempre $2$-regular para todo $n \ge 2$.`, correcta: false, justificacion: String.raw`Falsa: el centro tiene grado $n$ y los periféricos tienen grado $1$.` },
-          { texto: String.raw`El grafo rueda $W_n$ ($n \ge 3$) tiene $n+1$ vértices y $2n$ aristas.`, correcta: true, justificacion: String.raw`Correcta: suma un vértice central y $n$ aristas radiales a $C_n$.` },
-          { texto: String.raw`En todo grafo no dirigido, la cantidad de vértices de grado impar es siempre par.`, correcta: true, justificacion: String.raw`Correcta: corolario del lema del apretón de manos.` }
+          { texto: String.raw`El grafo completo $K_n$ es $(n-1)$-regular y contiene $\frac{n(n-1)}{2}$ aristas.`, correcta: true, justificacion: String.raw`Correcta: cada uno de los $n$ vértices es adyacente a los restantes $n-1$.` },
+          { texto: String.raw`El grafo rueda $W_n$ ($n \ge 3$) posee $n+1$ vértices y $2n$ aristas.`, correcta: true, justificacion: String.raw`Correcta: combina un ciclo $C_n$ ($n$ aristas) con un vértice central unido a todos ($n$ aristas).` },
+          { texto: String.raw`El grafo estrella $S_n$ es $2$-regular para cualquier cantidad de nodos periféricos.`, correcta: false, justificacion: String.raw`Falsa: el centro tiene grado $n$ y los periféricos tienen grado 1.` },
+          { texto: String.raw`En todo grafo no dirigido, la cantidad de vértices con grado impar es siempre par.`, correcta: true, justificacion: String.raw`Correcta: corolario directo de $2|E| = \sum gr(v_i)$.` }
         ]
       },
       {
         id: 2,
         capitulo: "1. Teoría de grafos",
         areaMejora: "Recorridos vs. circuitos eulerianos y aristas de corte",
-        pregunta: "Sobre recorridos, circuitos eulerianos y cortes en un grafo conexo:",
-        pista: String.raw`Recorrido = sin repetir aristas. Circuito = recorrido cerrado. Corte = quitarla aumenta componentes.`,
+        pregunta: "Sobre recorridos, circuitos eulerianos y aristas de corte:",
+        pista: String.raw`Circuito = recorrido cerrado. Recorrido abierto = exactamente 2 impares. Corte = no está en ciclos.`,
         opciones: [
-          { texto: String.raw`Admite circuito euleriano si y solo si es conexo y todos sus vértices tienen grado par.`, correcta: true, justificacion: String.raw`Correcta: Proposición 1.5.` },
-          { texto: String.raw`Admite recorrido euleriano abierto (sin volver al inicio) si y solo si es conexo y tiene exactamente dos vértices de grado impar.`, correcta: true, justificacion: String.raw`Correcta: Proposición 1.6.` },
-          { texto: String.raw`Una arista es de corte si y solo si no pertenece a ningún ciclo.`, correcta: true, justificacion: String.raw`Correcta: Teorema 1.4.` },
-          { texto: String.raw`Un grafo con 4 vértices de grado impar admite un recorrido euleriano.`, correcta: false, justificacion: String.raw`Falsa: con 4 o más vértices impares no existe ni recorrido ni circuito euleriano.` }
+          { texto: String.raw`Un grafo conexo admite circuito euleriano si y solo si todos sus vértices tienen grado par.`, correcta: true, justificacion: String.raw`Correcta: Proposición 1.5 del apunte.` },
+          { texto: String.raw`Un grafo conexo admite un recorrido euleriano abierto si y solo si tiene exactamente dos vértices de grado impar.`, correcta: true, justificacion: String.raw`Correcta: Proposición 1.6 del apunte.` },
+          { texto: String.raw`Una arista es arista de corte si y solo si no pertenece a ningún ciclo.`, correcta: true, justificacion: String.raw`Correcta: Teorema 1.4 del apunte.` },
+          { texto: String.raw`Todo grafo que admite un circuito euleriano admite obligatoriamente un ciclo hamiltoniano.`, correcta: false, justificacion: String.raw`Falsa: dos ciclos unidos por un único vértice de articulación son eulerianos pero no admiten ciclo hamiltoniano.` }
         ]
       },
       {
         id: 3,
         capitulo: "1. Teoría de grafos",
-        areaMejora: "Planaridad (Fórmula de Euler y Kuratowski) y árboles recubridores",
-        pista: String.raw`Cuidado con distinguir condición necesaria de necesaria y suficiente.`,
+        areaMejora: "Ciclos hamiltonianos, Teorema de Dirac y Código Gray",
+        pregunta: "En cuanto a la existencia de caminos y ciclos hamiltonianos:",
+        pista: String.raw`Dirac exige $gr(v_i) \ge n/2$. El Código Gray se asocia al hipercubo $Q_n$.`,
         opciones: [
-          { texto: String.raw`El Teorema de Kuratowski da una condición necesaria y suficiente para la planaridad ($K_5$ o $K_{3,3}$ homeomorfos).`, correcta: true, justificacion: String.raw`Correcta: Teorema 1.13.` },
-          { texto: String.raw`Si un grafo conexo sin bucles cumple $A \le 3V - 6$, entonces necesariamente es plano.`, correcta: false, justificacion: String.raw`Falsa: es condición necesaria, no suficiente (ej. $K_{3,3}$).` },
-          { texto: String.raw`Un árbol $m$-ario completo con $R$ nodos de ramificación tiene $V = mR + 1$ vértices.`, correcta: true, justificacion: String.raw`Correcta: Teorema 1.15.` },
-          { texto: String.raw`Kruskal y Prim son algoritmos voraces que obtienen árboles recubridores minimales de peso mínimo global.`, correcta: true, justificacion: String.raw`Correcta: ambos garantizan peso mínimo total.` }
+          { texto: String.raw`Si un grafo con $n \ge 3$ vértices cumple $gr(v_i) \ge n/2$ para todo vértice, entonces admite un ciclo hamiltoniano.`, correcta: true, justificacion: String.raw`Correcta: es la condición suficiente de la Proposición 1.9 (Teorema de Dirac).` },
+          { texto: String.raw`Si un grafo admite un ciclo hamiltoniano, entonces ningún vértice puede tener grado menor a 2.`, correcta: true, justificacion: String.raw`Correcta: Proposición 1.8 (condición necesaria para ciclo).` },
+          { texto: String.raw`El hipercubo $n$-cubo ($Q_n$) admite un ciclo hamiltoniano para todo $n \ge 2$, permitiendo construir el Código Gray.`, correcta: true, justificacion: String.raw`Correcta: cada paso en el ciclo cambia exactamente 1 bit.` },
+          { texto: String.raw`Todo grafo torneo dirigido contiene siempre un ciclo hamiltoniano dirigido.`, correcta: false, justificacion: String.raw`Falsa: contiene siempre un CAMINO hamiltoniano, pero un ciclo no siempre (por ejemplo si hay un vértice con grado de salida 0).` }
         ]
       },
       {
         id: 4,
-        capitulo: "2. Relaciones de recurrencia",
-        areaMejora: "Orden de recurrencia, RLCC homogéneas y raíces de la ecuación característica",
-        pista: String.raw`En orden 2 con raíz doble $r_1$, aparece un factor $n$ acompañando a $\alpha_2$.`,
+        capitulo: "1. Teoría de grafos",
+        areaMejora: "Planaridad (Fórmula de Euler, cotas y Teorema de Kuratowski)",
+        pregunta: "Respecto a la planaridad y caracterización de grafos planos:",
+        pista: String.raw`Fórmula de Euler: $R = A - V + 2$. Las cotas $A \le 3V-6$ son solo necesarias. Kuratowski es sí o sí.`,
         opciones: [
-          { texto: String.raw`La recurrencia $a_{n+1} = a_n \cdot a_{n-2}$ es de orden 3.`, correcta: true, justificacion: String.raw`Correcta: abarca 3 pasos hacia atrás.` },
-          { texto: String.raw`Si la ecuación característica de orden 2 tiene raíz doble $r_1$, la solución general es $a_n = (\alpha_1 + n\alpha_2)r_1^n$.`, correcta: true, justificacion: String.raw`Correcta: regla de multiplicidad doble.` },
-          { texto: String.raw`$a_n = n \cdot a_{n-1}$ es una recurrencia lineal con coeficientes constantes.`, correcta: false, justificacion: String.raw`Falsa: el coeficiente $n$ no es constante.` },
-          { texto: String.raw`Para tener solución única en una recurrencia de orden $k$, hacen falta $k$ condiciones iniciales.`, correcta: true, justificacion: String.raw`Correcta: garantiza unicidad.` }
+          { texto: String.raw`Toda representación plana de un grafo plano conexo divide el plano en $R = A - V + 2$ regiones.`, correcta: true, justificacion: String.raw`Correcta: Fórmula de Euler (Proposición 1.10).` },
+          { texto: String.raw`Un grafo es plano si y solo si no contiene ningún subgrafo homeomorfo a $K_5$ o a $K_{3,3}$.`, correcta: true, justificacion: String.raw`Correcta: Teorema de Kuratowski (condición necesaria y suficiente).` },
+          { texto: String.raw`Si un grafo conexo sin bucles cumple $A \le 3V - 6$, entonces se garantiza que es plano.`, correcta: false, justificacion: String.raw`Falsa: es condición necesaria pero no suficiente. $K_{3,3}$ cumple $9 \le 12$ y no es plano.` },
+          { texto: String.raw`Para grafos conexos planos sin ciclos de longitud 3 ($V \ge 3$), se verifica la desigualdad $A \le 2V - 4$.`, correcta: true, justificacion: String.raw`Correcta: Corolario 1.12 del apunte.` }
         ]
       },
       {
         id: 5,
-        capitulo: "2. Relaciones de recurrencia",
-        areaMejora: "Recurrencias no homogéneas ($a_n^h + a_n^p$) y complejidad algorítmica",
-        pista: String.raw`Las condiciones iniciales se evalúan sobre la solución total $a_n = a_n^h + a_n^p$.`,
+        capitulo: "1. Teoría de grafos",
+        areaMejora: "Caracterizaciones de árboles y algoritmos (Kruskal, Prim, Dijkstra)",
+        pregunta: "Sobre árboles, árboles recubridores y algoritmos de optimización:",
+        pista: String.raw`Dijkstra requiere pesos positivos. Kruskal y Prim son voraces y devuelven el óptimo global.`,
         opciones: [
-          { texto: String.raw`La solución general de una RLCC no homogénea es $a_n = a_n^h + a_n^p$.`, correcta: true, justificacion: String.raw`Correcta: suma de homogénea asociada más solución particular.` },
-          { texto: String.raw`Las constantes $\alpha_i$ de $a_n^h$ se calculan antes de sumar $a_n^p$.`, correcta: false, justificacion: String.raw`Falsa: se aplican al final sobre $a_n^h + a_n^p$.` },
-          { texto: String.raw`El ordenamiento por burbuja realiza $\frac{n(n-1)}{2}$ comparaciones, lo que corresponde a $\mathcal{O}(n^2)$.`, correcta: true, justificacion: String.raw`Correcta: complejidad cuadrática.` },
-          { texto: String.raw`El algoritmo recursivo simple de Fibonacci tiene complejidad lineal $\mathcal{O}(n)$.`, correcta: false, justificacion: String.raw`Falsa: su complejidad es exponencial $\mathcal{O}\!\left(\left(\frac{1+\sqrt{5}}{2}\right)^n\right)$.` }
+          { texto: String.raw`Un grafo simple de $n$ vértices es un árbol si y solo si es conexo y posee exactamente $n - 1$ aristas.`, correcta: true, justificacion: String.raw`Correcta: Teorema 1.14 (caracterización equivalente).` },
+          { texto: String.raw`Un árbol $m$-ario completo con $R$ nodos de ramificación posee $V = m \cdot R + 1$ vértices y $H = (m - 1)R + 1$ hojas.`, correcta: true, justificacion: String.raw`Correcta: Teorema 1.15 del apunte.` },
+          { texto: String.raw`El algoritmo de Dijkstra permite hallar caminos mínimos con aristas de peso negativo sin problema.`, correcta: false, justificacion: String.raw`Falsa: Dijkstra exige pesos estrictamente no negativos (para negativos se usa Bellman-Ford).` },
+          { texto: String.raw`Tanto Kruskal como Prim son algoritmos voraces que garantizan un árbol recubridor de peso mínimo global.`, correcta: true, justificacion: String.raw`Correcta: ambos construyen un ARM óptimo.` }
         ]
       },
+
+      // --- CAPÍTULO 2: RELACIONES DE RECURRENCIA ---
       {
         id: 6,
-        capitulo: "3. Aritmética entera",
-        areaMejora: "Divisibilidad, mcd/mcm y ecuaciones diofánticas ($ax + by = c$)",
-        pista: String.raw`Tiene solución entera $\iff \operatorname{mcd}(a,b) \mid c$. El $0$ nunca es divisor de nadie.`,
+        capitulo: "2. Relaciones de recurrencia",
+        areaMejora: "Definición, orden y condiciones iniciales de recurrencias",
+        pregunta: "Sobre los conceptos básicos de relaciones de recurrencia:",
+        pista: String.raw`El orden es la cantidad de pasos hacia atrás necesarios. Las condiciones iniciales garantizan unicidad.`,
         opciones: [
-          { texto: String.raw`Dos enteros son coprimos si y solo si $\operatorname{mcd}(a,b) = 1$.`, correcta: true, justificacion: String.raw`Correcta: definición de coprimos.` },
-          { texto: String.raw`Para enteros positivos se cumple $a \cdot b = \operatorname{mcd}(a,b) \cdot \operatorname{mcm}(a,b)$.`, correcta: true, justificacion: String.raw`Correcta: Proposición 3.5.` },
-          { texto: String.raw`La ecuación diofántica $ax + by = c$ tiene solución entera si y solo si $\operatorname{mcd}(a,b)$ divide a $c$.`, correcta: true, justificacion: String.raw`Correcta: Teorema 3.7.` },
-          { texto: String.raw`El número $0$ divide a cualquier entero.`, correcta: false, justificacion: String.raw`Falsa: el $0$ queda excluido como divisor; todo entero no nulo divide a $0$.` }
+          { texto: String.raw`La recurrencia $a_{n+1} = a_n \cdot a_{n-2}$ es de orden 3.`, correcta: true, justificacion: String.raw`Correcta: abarca 3 posiciones hacia atrás ($a_n, a_{n-1}, a_{n-2}$).` },
+          { texto: String.raw`La relación $a_n = n \cdot a_{n-1}$ es una recurrencia lineal con coeficientes constantes.`, correcta: false, justificacion: String.raw`Falsa: el coeficiente $n$ varía con la posición, no es constante.` },
+          { texto: String.raw`Para que una relación de recurrencia de orden $k$ tenga una solución única, se requieren exactamente $k$ condiciones iniciales.`, correcta: true, justificacion: String.raw`Correcta: fija de forma unívoca la sucesión dentro del espacio de soluciones.` },
+          { texto: String.raw`Una recurrencia lineal con coeficientes constantes es homogénea si el término independiente $g(n)$ es nulo.`, correcta: true, justificacion: String.raw`Correcta: definición formal de homogeneidad.` }
         ]
       },
       {
         id: 7,
-        capitulo: "3. Aritmética entera",
-        areaMejora: "Inverso modular, Teorema Chino del Resto y criptografía RSA",
-        pista: String.raw`Inverso módulo $m \iff \operatorname{mcd}(a,m) = 1$. En RSA, $d$ es inverso de $e$ módulo $(p-1)(q-1)$.`,
+        capitulo: "2. Relaciones de recurrencia",
+        areaMejora: "Ecuación característica en RLCC homogéneas (raíces distintas, dobles y complejas)",
+        pregunta: "En la resolución de RLCC homogéneas de segundo orden ($a_n = c_1 a_{n-1} + c_2 a_{n-2}$):",
+        pista: String.raw`Si hay raíz doble $r_1$, la segunda solución independiente lleva un factor $n$.`,
         opciones: [
-          { texto: String.raw`Un entero $a$ tiene inverso multiplicativo módulo $m$ si y solo si $\operatorname{mcd}(a,m) = 1$.`, correcta: true, justificacion: String.raw`Correcta: Proposición 3.13.` },
-          { texto: String.raw`El Teorema Chino del Resto exige que los módulos sean coprimos dos a dos.`, correcta: true, justificacion: String.raw`Correcta: Teorema 3.15.` },
-          { texto: String.raw`En RSA, la clave privada $d$ es el inverso de $e$ módulo $(p-1)(q-1)$.`, correcta: true, justificacion: String.raw`Correcta: por Pequeño Teorema de Fermat y TCR.` },
-          { texto: String.raw`En cualquier congruencia $a \equiv b \pmod m$ se puede dividir ambos lados por cualquier divisor común sin importar $\operatorname{mcd}(c,m)$.`, correcta: false, justificacion: String.raw`Falsa: solo si $\operatorname{mcd}(c,m) = 1$.` }
+          { texto: String.raw`Si la ecuación característica tiene raíces distintas $r_1 \neq r_2$, la solución general es $a_n = \alpha_1 r_1^n + \alpha_2 r_2^n$.`, correcta: true, justificacion: String.raw`Correcta: combinación lineal de las potencias de cada raíz.` },
+          { texto: String.raw`Si la ecuación característica tiene una raíz doble $r_1$, la solución general es $a_n = (\alpha_1 + n \cdot \alpha_2) r_1^n$.`, correcta: true, justificacion: String.raw`Correcta: la multiplicidad algebraica 2 introduce el factor polinomial en $n$.` },
+          { texto: String.raw`Si las raíces son complejas conjugadas, la solución no puede expresarse como combinación de potencias complejas.`, correcta: false, justificacion: String.raw`Falsa: la fórmula $a_n = \alpha_1 r_1^n + \alpha_2 r_2^n$ sigue siendo matemáticamente válida en $\mathbb{C}$.` },
+          { texto: String.raw`La recurrencia $a_n = 6a_{n-1} - 9a_{n-2}$ tiene ecuación característica $(r - 3)^2 = 0$, con raíz doble $r = 3$.`, correcta: true, justificacion: String.raw`Correcta: $r^2 - 6r + 9 = 0 \implies r = 3$.` }
         ]
       },
       {
         id: 8,
-        capitulo: "4. Álgebra de Boole",
-        areaMejora: "Axiomas booleanos, dualidad, De Morgan y completitud funcional",
-        pista: String.raw`El dual intercambia $+$ por $\cdot$ y $0$ por $1$.`,
+        capitulo: "2. Relaciones de recurrencia",
+        areaMejora: "RLCC no homogéneas (principio de superposición y formas de ensayo)",
+        pregunta: "Respecto a la resolución de RLCC no homogéneas ($a_n = a_n^h + a_n^p$):",
+        pista: String.raw`Las condiciones iniciales se evalúan al final sobre $a_n^h + a_n^p$.`,
         opciones: [
-          { texto: String.raw`Se cumple la ley distributiva de la suma respecto del producto: $x + yz = (x+y)(x+z)$.`, correcta: true, justificacion: String.raw`Correcta: propiedad del Álgebra de Boole.` },
-          { texto: String.raw`El dual de $x + xy = x$ es $x(x+y) = x$.`, correcta: true, justificacion: String.raw`Correcta: Teorema de Dualidad.` },
-          { texto: String.raw`Por De Morgan, $\overline{x+y} = \bar{x}\bar{y}$ y $\overline{xy} = \bar{x}+\bar{y}$.`, correcta: true, justificacion: String.raw`Correcta: leyes de De Morgan.` },
-          { texto: String.raw`La operación OR por sí sola es funcionalmente completa.`, correcta: false, justificacion: String.raw`Falsa: NAND y NOR son funcionalmente completas por sí solas, OR no.` }
+          { texto: String.raw`La solución general se compone de la solución homogénea asociada más una solución particular ($a_n = a_n^h + a_n^p$).`, correcta: true, justificacion: String.raw`Correcta: principio de superposición.` },
+          { texto: String.raw`Si el término no homogéneo es $g(n) = 1$ (constante) y 1 no es raíz característica, se propone $a_n^p = A$ (constante).`, correcta: true, justificacion: String.raw`Correcta: la solución particular adopta la misma forma que $g(n)$.` },
+          { texto: String.raw`Las constantes indeterminadas de $a_n^h$ deben hallarse a partir de las condiciones iniciales antes de proponer $a_n^p$.`, correcta: false, justificacion: String.raw`Falsa: las condiciones iniciales se imponen SIEMPRE sobre la solución completa $a_n = a_n^h + a_n^p$.` },
+          { texto: String.raw`Si $g(n) = 2n$, una propuesta válida para la solución particular es $a_n^p = An + B$.`, correcta: true, justificacion: String.raw`Correcta: polinomio de grado 1 completo.` }
         ]
       },
       {
         id: 9,
-        capitulo: "4. Álgebra de Boole",
-        areaMejora: "Mintérminos (FND), maxtérminos (FNC) y mapas de Karnaugh",
-        pista: String.raw`Mintérmino vale 1 en una sola fila; maxtérmino vale 0 en una sola fila.`,
+        capitulo: "2. Relaciones de recurrencia",
+        areaMejora: "Modelos clásicos (Fibonacci, fractales y algoritmos recursivos)",
+        pregunta: "En los problemas de modelado con relaciones de recurrencia:",
+        pista: String.raw`Cantor divide en tercios y quita el centro ($2/3$). Bubble sort cuenta comparaciones.`,
         opciones: [
-          { texto: String.raw`Cada mintérmino de la FND vale $1$ en exactamente una $n$-upla.`, correcta: true, justificacion: String.raw`Correcta: conjunción fundamental.` },
-          { texto: String.raw`Cada maxtérmino de la FNC vale $0$ en exactamente una $n$-upla.`, correcta: true, justificacion: String.raw`Correcta: disyunción fundamental.` },
-          { texto: String.raw`En Karnaugh, celdas adyacentes difieren en el valor de una sola variable.`, correcta: true, justificacion: String.raw`Correcta: ordenamiento en código Gray.` },
-          { texto: String.raw`La precedencia estándar en expresiones booleanas es suma primero, luego producto y último complemento.`, correcta: false, justificacion: String.raw`Falsa: el orden es complemento, luego producto y por último suma.` }
+          { texto: String.raw`El número de comparaciones de Bubble Sort satisface $a_n = a_{n-1} + n - 1$, lo que da complejidad $\mathcal{O}(n^2)$.`, correcta: true, justificacion: String.raw`Correcta: la suma de $1$ a $n-1$ da $\frac{n(n-1)}{2}$.` },
+          { texto: String.raw`La longitud total de los segmentos del Conjunto de Cantor en la etapa $n$ cumple $a_{n+1} = \frac{2}{3}a_n$, tendiendo a $0$.`, correcta: true, justificacion: String.raw`Correcta: en cada paso se elimina el tercio central, quedando dos tercios.` },
+          { texto: String.raw`El algoritmo recursivo estándar de Fibonacci realiza una cantidad de sumas con complejidad lineal $\mathcal{O}(n)$.`, correcta: false, justificacion: String.raw`Falsa: su complejidad es exponencial $\mathcal{O}\!\left(\left(\frac{1+\sqrt{5}}{2}\right)^n\right)$.` },
+          { texto: String.raw`La Curva de Koch tiene longitud infinita en el límite, pero encierra un área acotada.`, correcta: true, justificacion: String.raw`Correcta: su longitud se multiplica por $4/3$ en cada paso.` }
         ]
       },
+
+      // --- CAPÍTULO 3: ARITMÉTICA ENTERA ---
       {
         id: 10,
-        capitulo: "5. Autómatas y Gramáticas",
-        areaMejora: "AFD vs. AFN, Expresiones Regulares y Jerarquía de Chomsky",
-        pista: String.raw`AFD y AFN tienen el mismo poder (lenguajes regulares). Los AP agregan pila (libres de contexto).`,
+        capitulo: "3. Aritmética entera",
+        areaMejora: "Divisibilidad, primalidad y Teorema Fundamental de la Aritmética",
+        pregunta: "Sobre divisibilidad entera y descomposición factorial:",
+        pista: String.raw`$0$ no divide a nadie. La cantidad de divisores suma 1 a cada exponente primo.`,
         opciones: [
-          { texto: String.raw`Los AFD y AFN reconocen exactamente los lenguajes regulares.`, correcta: true, justificacion: String.raw`Correcta: equivalencia por construcción de subconjuntos.` },
-          { texto: String.raw`Un AFD puede reconocer $\{0^n 1^n : n \ge 1\}$.`, correcta: false, justificacion: String.raw`Falsa: un AFD tiene memoria finita y no puede contar $n$ arbitrario.` },
-          { texto: String.raw`Un Autómata a Pila reconoce lenguajes independientes de contexto (Tipo 2).`, correcta: true, justificacion: String.raw`Correcta: usa memoria LIFO (pila).` },
-          { texto: String.raw`Las gramáticas regulares corresponden al Tipo 3 de Chomsky.`, correcta: true, justificacion: String.raw`Correcta: producciones restringidas regulares.` }
+          { texto: String.raw`El número $0$ es divisor de todos los números enteros.`, correcta: false, justificacion: String.raw`Falsa: el $0$ no divide a ningún entero; todo entero no nulo divide a $0$.` },
+          { texto: String.raw`Todo entero $n > 1$ puede descomponerse en producto de factores primos de forma única (salvo el orden).`, correcta: true, justificacion: String.raw`Correcta: es el Teorema Fundamental de la Aritmética.` },
+          { texto: String.raw`Si $n = p_1^{r_1} p_2^{r_2} \cdots p_k^{r_k}$, la cantidad total de divisores positivos de $n$ es $(r_1+1)(r_2+1)\cdots(r_k+1)$.`, correcta: true, justificacion: String.raw`Correcta: Teorema 3.3 del apunte.` },
+          { texto: String.raw`Para todo par de enteros positivos se cumple $a \cdot b = \operatorname{mcd}(a, b) \cdot \operatorname{mcm}(a, b)$.`, correcta: true, justificacion: String.raw`Correcta: Proposición 3.5 del apunte.` }
         ]
       },
       {
         id: 11,
-        capitulo: "5. Autómatas y Gramáticas",
-        areaMejora: "Máquinas de Turing, lenguajes recursivos vs. RE y Problema de la Parada",
-        pista: String.raw`Recursivo = siempre se detiene. El Problema de la Parada es indecidible.`,
+        capitulo: "3. Aritmética entera",
+        areaMejora: "Algoritmo de Euclides, Identidad de Bézout y Ecuaciones Diofánticas",
+        pregunta: "Acerca del Algoritmo de Euclides y las ecuaciones diofánticas lineales ($ax + by = c$):",
+        pista: String.raw`Bézout expresa $\operatorname{mcd}(a,b) = ax + by$. La ecuación tiene solución $\iff \operatorname{mcd}(a,b) \mid c$.`,
         opciones: [
-          { texto: String.raw`La Máquina de Turing cuenta con una cinta infinita de lectura y escritura.`, correcta: true, justificacion: String.raw`Correcta: modelo general de cómputo.` },
-          { texto: String.raw`Un lenguaje recursivo (decidible) cuenta con una MT que siempre se detiene (acepta o rechaza).`, correcta: true, justificacion: String.raw`Correcta: terminación garantizada.` },
-          { texto: String.raw`El Problema de la Parada es decidible mediante una MT multicinta.`, correcta: false, justificacion: String.raw`Falsa: el Problema de la Parada es indecidible y las MT multicinta tienen el mismo poder que una MT estándar.` },
-          { texto: String.raw`La Tesis de Church-Turing vincula el cómputo algorítmico intuitivo con las Máquinas de Turing.`, correcta: true, justificacion: String.raw`Correcta: hipótesis fundacional de computabilidad.` }
+          { texto: String.raw`El último resto no nulo en las divisiones sucesivas del Algoritmo de Euclides es igual a $\operatorname{mcd}(a, b)$.`, correcta: true, justificacion: String.raw`Correcta: principio del algoritmo de Euclides.` },
+          { texto: String.raw`Existen enteros $s$ y $t$ tales que $a \cdot s + b \cdot t = \operatorname{mcd}(a, b)$.`, correcta: true, justificacion: String.raw`Correcta: Identidad de Bézout (Teorema 3.8).` },
+          { texto: String.raw`La ecuación diofántica $6x - 9y = 8$ tiene solución entera porque $\operatorname{mcd}(6, 9) = 3$.`, correcta: false, justificacion: String.raw`Falsa: 3 NO divide a 8, por lo que la ecuación no tiene solución entera.` },
+          { texto: String.raw`Si $d = \operatorname{mcd}(a, b)$ divide a $c$, la ecuación $ax + by = c$ posee infinitas soluciones enteras.`, correcta: true, justificacion: String.raw`Correcta: Teorema 3.7 y Proposición 3.9.` }
         ]
       },
       {
         id: 12,
-        capitulo: "1. Teoría de grafos",
-        areaMejora: "Caminos mínimos (Dijkstra) y conexión dirigida / fuertemente conexa",
-        pista: String.raw`Dijkstra requiere pesos no negativos; fuertemente conexo exige ida y vuelta dirigida.`,
+        capitulo: "3. Aritmética entera",
+        areaMejora: "Congruencias lineales e inversos modulares en $\mathbb{Z}_m$",
+        pregunta: "En la aritmética modular y ecuaciones en congruencias ($ax \equiv b \pmod m$):",
+        pista: String.raw`$a \equiv b \pmod m \iff m \mid (a - b)$. Inverso existe $\iff \operatorname{mcd}(a,m) = 1$.`,
         opciones: [
-          { texto: String.raw`Un grafo dirigido es fuertemente conexo si entre todo par de vértices existe camino dirigido en ambos sentidos.`, correcta: true, justificacion: String.raw`Correcta: definición de fuerte conexión.` },
-          { texto: String.raw`El algoritmo de Dijkstra funciona sin restricciones incluso con aristas de peso negativo.`, correcta: false, justificacion: String.raw`Falsa: exige pesos no negativos; con negativos se usa Bellman-Ford.` },
-          { texto: String.raw`En la matriz de adyacencia $A$, la entrada $(i,j)$ de $A^m$ indica la cantidad de caminos de longitud $m$ entre $v_i$ y $v_j$.`, correcta: true, justificacion: String.raw`Correcta: propiedad de potencias de la matriz de adyacencia.` },
-          { texto: String.raw`Todo grafo torneo admite al menos un camino hamiltoniano dirigido.`, correcta: true, justificacion: String.raw`Correcta: resultado clásico de grafos torneo.` }
+          { texto: String.raw`Dos enteros $a$ y $b$ son congruentes módulo $m$ si y solo si su diferencia $a - b$ es divisible por $m$.`, correcta: true, justificacion: String.raw`Correcta: Proposición 3.10.` },
+          { texto: String.raw`Un entero $a$ posee inverso multiplicativo módulo $m$ si y solo si $\operatorname{mcd}(a, m) = 1$.`, correcta: true, justificacion: String.raw`Correcta: Proposición 3.13.` },
+          { texto: String.raw`Si $d = \operatorname{mcd}(a, m)$ divide a $b$, la ecuación $ax \equiv b \pmod m$ tiene exactamente $d$ soluciones principales en $[0, m)$.`, correcta: true, justificacion: String.raw`Correcta: Teorema 3.14 del apunte.` },
+          { texto: String.raw`En una congruencia $a \equiv b \pmod m$ se puede dividir siempre por cualquier factor común sin verificar coprimalidad con $m$.`, correcta: false, justificacion: String.raw`Falsa: solo es válido si el divisor es coprimo con el módulo $m$.` }
+        ]
+      },
+      {
+        id: 13,
+        capitulo: "3. Aritmética entera",
+        areaMejora: "Teorema Chino del Resto y Criptosistema RSA",
+        pregunta: "Sobre el Teorema Chino del Resto (TCR) y el algoritmo criptográfico RSA:",
+        pista: String.raw`TCR exige módulos coprimos 2 a 2. En RSA, $d \cdot e \equiv 1 \pmod{(p-1)(q-1)}$.`,
+        opciones: [
+          { texto: String.raw`El Teorema Chino del Resto garantiza solución única módulo $m_1 m_2 \cdots m_k$ si los módulos son coprimos dos a dos.`, correcta: true, justificacion: String.raw`Correcta: Teorema 3.15 del apunte.` },
+          { texto: String.raw`En RSA, el módulo público es $n = p \cdot q$ donde $p$ y $q$ son primos grandes.`, correcta: true, justificacion: String.raw`Correcta: base de la dificultad de factorización.` },
+          { texto: String.raw`La clave privada $d$ de RSA es el inverso modular del exponente público $e$ respecto a $n$.`, correcta: false, justificacion: String.raw`Falsa: $d$ es el inverso respecto a $\varphi(n) = (p - 1)(q - 1)$, NO respecto a $n$.` },
+          { texto: String.raw`El descifrado RSA recupera el mensaje original mediante $M \equiv C^d \pmod n$.`, correcta: true, justificacion: String.raw`Correcta: garantizado por el Pequeño Teorema de Fermat y el TCR.` }
+        ]
+      },
+
+      // --- CAPÍTULO 4: ÁLGEBRA DE BOOLE ---
+      {
+        id: 14,
+        capitulo: "4. Álgebra de Boole",
+        areaMejora: "Axiomas del Álgebra de Boole y Teorema de Dualidad",
+        pregunta: "Acerca de la estructura axiomática y propiedades del Álgebra de Boole:",
+        pista: String.raw`Dualidad: intercambia $+$ por $\cdot$ y $0$ por $1$. En Boole la suma distribuye sobre el producto.`,
+        opciones: [
+          { texto: String.raw`En todo álgebra de Boole se verifica la distributividad de la suma respecto del producto: $x + (y \cdot z) = (x + y) \cdot (x + z)$.`, correcta: true, justificacion: String.raw`Correcta: axioma de distributividad mutua.` },
+          { texto: String.raw`El dual de la ley de absorción $x + x \cdot y = x$ es $x \cdot (x + y) = x$.`, correcta: true, justificacion: String.raw`Correcta: Teorema 4.1 de Dualidad.` },
+          { texto: String.raw`La ley de acotación para la suma booleana establece que $x + 1 = x$.`, correcta: false, justificacion: String.raw`Falsa: la ley de acotación es $x + 1 = 1$. El neutro es $0$ ($x + 0 = x$).` },
+          { texto: String.raw`El complemento de cualquier elemento en un álgebra de Boole es único.`, correcta: true, justificacion: String.raw`Correcta: la operación complemento es biyectiva.` }
+        ]
+      },
+      {
+        id: 15,
+        capitulo: "4. Álgebra de Boole",
+        areaMejora: "Leyes de De Morgan y simplificación algebraica",
+        pregunta: "Sobre las leyes de De Morgan y simplificación de funciones booleanas:",
+        pista: String.raw`$\overline{x+y} = \bar{x}\bar{y}$ y $\overline{xy} = \bar{x}+\bar{y}$.`,
+        opciones: [
+          { texto: String.raw`Por De Morgan, $\overline{x + y} = \bar{x} \cdot \bar{y}$.`, correcta: true, justificacion: String.raw`Correcta: el complemento de una suma es el producto de los complementos.` },
+          { texto: String.raw`Por De Morgan, $\overline{x \cdot y} = \bar{x} + \bar{y}$.`, correcta: true, justificacion: String.raw`Correcta: el complemento de un producto es la suma de los complementos.` },
+          { texto: String.raw`La expresión $(x + \bar{y}) \cdot x$ se simplifica directamente como $x$.`, correcta: true, justificacion: String.raw`Correcta: $x \cdot x + x \bar{y} = x + x \bar{y} = x$ por absorción.` },
+          { texto: String.raw`En expresiones booleanas, el orden de precedencia estándar es: suma, luego producto y finalmente complemento.`, correcta: false, justificacion: String.raw`Falsa: el orden es complemento primero, luego producto y al final suma.` }
+        ]
+      },
+      {
+        id: 16,
+        capitulo: "4. Álgebra de Boole",
+        areaMejora: "Formas Canónicas: Mintérminos (FND) y Maxtérminos (FNC)",
+        pregunta: "En cuanto a la representación canónica de funciones booleanas:",
+        pista: String.raw`Mintérmino = 1 en exactamente 1 caso (producto). Maxtérmino = 0 en exactamente 1 caso (suma).`,
+        opciones: [
+          { texto: String.raw`Cada mintérmino de la FND vale $1$ en exactamente una combinación de las variables.`, correcta: true, justificacion: String.raw`Correcta: conjunción fundamental que identifica una fila de valor 1.` },
+          { texto: String.raw`Cada maxtérmino de la FNC vale $0$ en exactamente una combinación de las variables.`, correcta: true, justificacion: String.raw`Correcta: disyunción fundamental que identifica una fila de valor 0.` },
+          { texto: String.raw`Si una función de 4 variables tiene 6 mintérminos en su FND, tendrá 10 maxtérminos en su FNC.`, correcta: true, justificacion: String.raw`Correcta: en total hay $2^4 = 16$ combinaciones ($16 - 6 = 10$).` },
+          { texto: String.raw`Para completar un producto al que le falta la variable $z$ en la FND, se le debe sumar $(z \cdot \bar{z})$.`, correcta: false, justificacion: String.raw`Falsa: en la FND se multiplica por $(z + \bar{z}) = 1$. Sumar $z \bar{z} = 0$ se utiliza en la FNC.` }
+        ]
+      },
+      {
+        id: 17,
+        capitulo: "4. Álgebra de Boole",
+        areaMejora: "Completitud funcional (NAND/NOR) y mapas de Karnaugh",
+        pregunta: "Sobre completitud funcional y minimización mediante mapas de Karnaugh:",
+        pista: String.raw`NAND y NOR son completas por sí solas. Karnaugh usa código Gray.`,
+        opciones: [
+          { texto: String.raw`La compuerta NAND por sí sola es funcionalmente completa.`, correcta: true, justificacion: String.raw`Correcta: puede implementar NOT, AND y OR.` },
+          { texto: String.raw`La compuerta NOR por sí sola es funcionalmente completa.`, correcta: true, justificacion: String.raw`Correcta: por dualidad analítica con NAND.` },
+          { texto: String.raw`En un mapa de Karnaugh, las celdas adyacentes difieren en el valor de exactamente una variable binaria (código Gray).`, correcta: true, justificacion: String.raw`Correcta: permite aplicar $x y + x \bar{y} = x$.` },
+          { texto: String.raw`Los lazos de agrupamiento en un mapa de Karnaugh pueden contener cualquier número impar de celdas (ej. 3 o 5).`, correcta: false, justificacion: String.raw`Falsa: los lazos deben ser obligatoriamente potencias de 2 ($1, 2, 4, 8, \dots$).` }
+        ]
+      },
+
+      // --- CAPÍTULO 5: AUTÓMATAS, LENGUAJES Y GRAMÁTICAS ---
+      {
+        id: 18,
+        capitulo: "5. Autómatas y Gramáticas",
+        areaMejora: "Jerarquía de Chomsky (Tipos 0 a 3 y sus modelos reconocedores)",
+        pregunta: "Respecto a la Jerarquía de Chomsky y los autómatas asociados a cada nivel:",
+        pista: String.raw`Tipo 3 = Regulares (AFD). Tipo 2 = Libres de contexto (AP). Tipo 0 = Rec. Enumerables (MT).`,
+        opciones: [
+          { texto: String.raw`Los lenguajes regulares (Tipo 3) son generados por gramáticas regulares y reconocidos por autómatas finitos.`, correcta: true, justificacion: String.raw`Correcta: nivel más restrictivo de la jerarquía.` },
+          { texto: String.raw`Los lenguajes libres de contexto (Tipo 2) son reconocidos por Autómatas a Pila.`, correcta: true, justificacion: String.raw`Correcta: la pila (LIFO) permite anidamientos y emparejamientos.` },
+          { texto: String.raw`Los lenguajes recursivamente enumerables (Tipo 0) son reconocidos por Máquinas de Turing.`, correcta: true, justificacion: String.raw`Correcta: máxima potencia de cómputo formal.` },
+          { texto: String.raw`Toda gramática libre de contexto genera exclusivamente lenguajes regulares.`, correcta: false, justificacion: String.raw`Falsa: genera lenguajes de Tipo 2 (los regulares son un subconjunto propio).` }
+        ]
+      },
+      {
+        id: 19,
+        capitulo: "5. Autómatas y Gramáticas",
+        areaMejora: "Autómatas Finitos: AFD vs. AFN y Teorema de Kleene",
+        pregunta: "Sobre autómatas finitos deterministas y no deterministas:",
+        pista: String.raw`AFD y AFN tienen idéntico poder de cómputo. Kleene conecta AF con Expresiones Regulares.`,
+        opciones: [
+          { texto: String.raw`Los AFD y los AFN reconocen exactamente la misma clase de lenguajes (los regulares).`, correcta: true, justificacion: String.raw`Correcta: mediante el algoritmo de construcción por subconjuntos.` },
+          { texto: String.raw`El Teorema de Kleene establece que un lenguaje es regular si y solo si puede describirse mediante una expresión regular.`, correcta: true, justificacion: String.raw`Correcta: equivalencia generador-reconocedor.` },
+          { texto: String.raw`Un AFD puede reconocer el lenguaje $\{0^n 1^n : n \ge 1\}$.`, correcta: false, justificacion: String.raw`Falsa: los AFD tienen memoria finita fija y no pueden recordar un conteo $n$ arbitrario.` },
+          { texto: String.raw`La expresión regular $(a \mid b)^*$ describe todas las cadenas finitas sobre el alfabeto $\{a, b\}$, incluida la cadena vacía $\lambda$.`, correcta: true, justificacion: String.raw`Correcta: clausura de Kleene del alfabeto.` }
+        ]
+      },
+      {
+        id: 20,
+        capitulo: "5. Autómatas y Gramáticas",
+        areaMejora: "Lema de Bombeo para Lenguajes Regulares",
+        pregunta: "Acerca del Lema de Bombeo (Pumping Lemma) para lenguajes regulares:",
+        pista: String.raw`Se usa para demostrar que un lenguaje NO es regular por reducción al absurdo. Divide $w = xyz$ con $|xy| \le p$.`,
+        opciones: [
+          { texto: String.raw`El Lema de Bombeo se utiliza típicamente para demostrar por reducción al absurdo que un lenguaje dado no es regular.`, correcta: true, justificacion: String.raw`Correcta: es una condición necesaria que cumplen todos los regulares.` },
+          { texto: String.raw`Para una cadena suficientemente larga $w = x y z$, la subcadena bombeable $y$ no puede ser vacía ($|y| > 0$).`, correcta: true, justificacion: String.raw`Correcta: debe contener al menos un símbolo para repetirse o eliminarse.` },
+          { texto: String.raw`La porción inicial satisface la cota $|x y| \le p$, donde $p$ es la constante de bombeo.`, correcta: true, justificacion: String.raw`Correcta: garantiza que el ciclo de estados se produzca en los primeros $p$ símbolos.` },
+          { texto: String.raw`Si un lenguaje satisface el Lema de Bombeo, se concluye con total certeza matemática que es regular.`, correcta: false, justificacion: String.raw`Falsa: cumplir el lema es condición necesaria, no suficiente (existen lenguajes no regulares que satisfacen el lema de bombeo).` }
+        ]
+      },
+      {
+        id: 21,
+        capitulo: "5. Autómatas y Gramáticas",
+        areaMejora: "Gramáticas Libres de Contexto, Árboles de Derivación y Ambigüedad",
+        pregunta: "En la teoría de gramáticas libres de contexto (GLC):",
+        pista: String.raw`Reglas de la forma $A \to \gamma$. Ambigüedad = más de un árbol de derivación para una misma cadena.`,
+        opciones: [
+          { texto: String.raw`Las producciones de una GLC son de la forma $A \to \gamma$, donde $A$ es un único no terminal.`, correcta: true, justificacion: String.raw`Correcta: el lado izquierdo no posee contexto.` },
+          { texto: String.raw`Una gramática es ambigua si existe al menos una cadena del lenguaje que admite dos árboles de derivación sintáctica distintos.`, correcta: true, justificacion: String.raw`Correcta: definición formal de ambigüedad.` },
+          { texto: String.raw`Existen lenguajes libres de contexto inherentemente ambiguos (toda gramática que los genera es necesariamente ambigua).`, correcta: true, justificacion: String.raw`Correcta: por ejemplo $\{a^n b^n c^m d^m\} \cup \{a^n b^m c^m d^n\}$.` },
+          { texto: String.raw`En un árbol de derivación, la raíz es siempre un símbolo terminal.`, correcta: false, justificacion: String.raw`Falsa: la raíz es el axioma inicial $S$ (símbolo no terminal).` }
+        ]
+      },
+      {
+        id: 22,
+        capitulo: "5. Autómatas y Gramáticas",
+        areaMejora: "Autómatas a Pila: Determinismo vs. No Determinismo",
+        pregunta: "Respecto a los Autómatas a Pila (AP):",
+        pista: String.raw`A diferencia de los autómatas finitos, en autómatas a pila los no deterministas son estrictamente más potentes.`,
+        opciones: [
+          { texto: String.raw`Los Autómatas a Pila No Deterministas (APN) son estrictamente más potentes que los Deterministas (APD).`, correcta: true, justificacion: String.raw`Correcta: los APN aceptan todas las GLC, mientras que los APD solo los lenguajes deterministas.` },
+          { texto: String.raw`El lenguaje de palíndromos de longitud par $\{w w^R : w \in \{a,b\}^*\}$ requiere un autómata no determinista para adivinar el centro.`, correcta: true, justificacion: String.raw`Correcta: no puede ser reconocido por un APD simple.` },
+          { texto: String.raw`Los Autómatas a Pila pueden recordar una cantidad ilimitada de información en cualquier orden arbitrario.`, correcta: false, justificacion: String.raw`Falsa: el acceso a memoria está estrictamente restringido al tope de la pila (disciplina LIFO).` },
+          { texto: String.raw`Un autómata a pila puede aceptar una cadena sea por alcanzar un estado final o por vaciado de pila.`, correcta: true, justificacion: String.raw`Correcta: ambos criterios de aceptación son formalmente equivalentes.` }
+        ]
+      },
+      {
+        id: 23,
+        capitulo: "5. Autómatas y Gramáticas",
+        areaMejora: "Máquinas de Turing, Tesis de Church-Turing y Decidibilidad",
+        pregunta: "En la teoría de Máquinas de Turing y computabilidad:",
+        pista: String.raw`Lenguaje recursivo = la MT siempre para. Recursivamente enumerable = puede ciclar al rechazar.`,
+        opciones: [
+          { texto: String.raw`La Máquina de Turing posee una cinta de memoria infinita con cabezal bidireccional de lectura y escritura.`, correcta: true, justificacion: String.raw`Correcta: arquitectura estándar del modelo de Turing.` },
+          { texto: String.raw`Un lenguaje es decidible (recursivo) si existe una Máquina de Turing que siempre se detiene (acepta o rechaza).`, correcta: true, justificacion: String.raw`Correcta: terminación garantizada sin bucles infinitos.` },
+          { texto: String.raw`La Tesis de Church-Turing postula que todo algoritmo computable puede implementarse en una Máquina de Turing.`, correcta: true, justificacion: String.raw`Correcta: hipótesis sobre los límites universales del cómputo.` },
+          { texto: String.raw`Una Máquina de Turing con múltiples cintas de trabajo puede resolver problemas indecidibles que una MT de una cinta no puede resolver.`, correcta: false, justificacion: String.raw`Falsa: las MT multicinta tienen exactamente el mismo poder computacional que las MT de una sola cinta.` }
+        ]
+      },
+      {
+        id: 24,
+        capitulo: "5. Autómatas y Gramáticas",
+        areaMejora: "Problema de la Parada y Teorema de Rice",
+        pregunta: "Sobre indecidibilidad, el Problema de la Parada y el Teorema de Rice:",
+        pista: String.raw`El Problema de la Parada se demuestra por contradicción/diagonalización. El Teorema de Rice abarca propiedades semánticas.`,
+        opciones: [
+          { texto: String.raw`El Problema de la Parada (Halting Problem) de Alan Turing es indecidible.`, correcta: true, justificacion: String.raw`Correcta: ningún algoritmo general puede predecir si una MT arbitraria se detendrá.` },
+          { texto: String.raw`La demostración de la indecidibilidad de la parada se basa en un argumento de diagonalización y reducción al absurdo.`, correcta: true, justificacion: String.raw`Correcta: construcción de una máquina adversaria autoaplicada.` },
+          { texto: String.raw`El Teorema de Rice establece que cualquier propiedad semántica no trivial de los lenguajes reconocidos por MT es indecidible.`, correcta: true, justificacion: String.raw`Correcta: decidir si el lenguaje es vacío, finito o regular es indecidible.` },
+          { texto: String.raw`Existe un algoritmo general que puede verificar si dos programas arbitrarios de computadora producen exactamente la misma salida para todas las entradas.`, correcta: false, justificacion: String.raw`Falsa: el problema de la equivalencia funcional de programas es indecidible por el Teorema de Rice.` }
         ]
       }
     ];
 
-    let activePool = [...questionBank];
+    // ==========================================
+    // 3. LÓGICA DE SHUFFLE Y ESTADO
+    // ==========================================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    let activeFilter = 'all';
+    let currentPool = [];
     let currentIdx = 0;
     let selectedIndices = new Set();
     let totalEarned = 0;
@@ -554,6 +742,7 @@
     const scoreMobile = document.getElementById('scoreMobile');
     const quizCard = document.getElementById('quizCard');
     const summaryCard = document.getElementById('summaryCard');
+    const poolSizeSelect = document.getElementById('poolSizeSelect');
 
     function renderMath(el) {
       if (typeof window.renderMathInElement === 'function') {
@@ -573,14 +762,36 @@
       scoreMobile.innerText = txt;
     }
 
-    function startSession(customPool = null) {
-      activePool = customPool ? [...customPool] : [...questionBank];
+    function buildSession(customPool = null) {
+      let pool = customPool ? [...customPool] : (activeFilter === 'all' ? [...masterQuestionBank] : masterQuestionBank.filter(q => q.capitulo === activeFilter));
+
+      // Mezclar preguntas aleatoriamente
+      pool = shuffleArray(pool);
+
+      // Limitar según tamaño seleccionado
+      const sizeVal = poolSizeSelect.value;
+      if (sizeVal !== 'all' && !customPool) {
+        const limit = parseInt(sizeVal, 10);
+        if (!isNaN(limit) && limit > 0) {
+          pool = pool.slice(0, Math.min(limit, pool.length));
+        }
+      }
+
+      // Mezclar las opciones dentro de cada pregunta
+      currentPool = pool.map(q => {
+        const shuffledOptions = shuffleArray(q.opciones);
+        return {
+          ...q,
+          opciones: shuffledOptions
+        };
+      });
+
       currentIdx = 0;
       totalEarned = 0;
-      totalMax = activePool.reduce((sum, q) => sum + q.opciones.filter(o => o.correcta).length, 0);
+      totalMax = currentPool.reduce((sum, q) => sum + q.opciones.filter(o => o.correcta).length, 0);
       statsByChapter = {};
 
-      activePool.forEach(q => {
+      currentPool.forEach(q => {
         const maxQ = q.opciones.filter(o => o.correcta).length;
         if (!statsByChapter[q.capitulo]) {
           statsByChapter[q.capitulo] = { earned: 0, max: 0, areas: new Set() };
@@ -601,12 +812,14 @@
       qFeedback.classList.add('hidden');
       qHint.classList.add('hidden');
 
-      const q = activePool[currentIdx];
+      const q = currentPool[currentIdx];
       qChapter.innerText = q.capitulo;
-      qProgressLabel.innerText = `Pregunta ${currentIdx + 1} de ${activePool.length}`;
-      qProgressBar.style.width = `${(currentIdx / activePool.length) * 100}%`;
-	qTitle.innerHTML = q.pregunta || q.title || "Pregunta:";
-      qHint.innerHTML = `<strong>Pista:</strong> ${q.pista}`;
+      qProgressLabel.innerText = `Pregunta ${currentIdx + 1} de ${currentPool.length}`;
+      qProgressBar.style.width = `${(currentIdx / currentPool.length) * 100}%`;
+
+      // Fallback robusto para evitar undefined
+      qTitle.innerHTML = q.pregunta || q.title || "Pregunta teórica:";
+      qHint.innerHTML = `<strong>Pista:</strong> ${q.pista || 'Revisá las definiciones formales y teoremas del apunte.'}`;
 
       qOptions.innerHTML = '';
       q.opciones.forEach((op, i) => {
@@ -646,13 +859,13 @@
     checkBtn.addEventListener('click', () => {
       if (!checked) {
         if (selectedIndices.size === 0) {
-          alert('Seleccioná al menos una opción.');
+          alert('Seleccioná al menos una opción para evaluar.');
           return;
         }
         evaluateCurrent();
       } else {
         currentIdx++;
-        if (currentIdx < activePool.length) {
+        if (currentIdx < currentPool.length) {
           renderQuestion();
         } else {
           showDiagnosis();
@@ -662,7 +875,7 @@
 
     function evaluateCurrent() {
       checked = true;
-      const q = activePool[currentIdx];
+      const q = currentPool[currentIdx];
       const maxQ = q.opciones.filter(o => o.correcta).length;
 
       let pts = 0;
@@ -680,12 +893,12 @@
       qFeedbackPoints.innerText = `+${pts.toFixed(1)} / ${maxQ} pts`;
 
       if (pts === maxQ) {
-        qFeedbackTitle.innerText = '¡Perfecto!';
+        qFeedbackTitle.innerText = '¡Excelente! Todas las opciones acertadas';
         qFeedbackTitle.className = 'text-sm font-bold text-emerald-400';
         qFeedbackPoints.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700';
         qFeedback.className = 'mb-6 p-4 rounded-xl border bg-emerald-950/35 border-emerald-800';
       } else if (pts > 0) {
-        qFeedbackTitle.innerText = 'Parcialmente bien (crédito individual sumado)';
+        qFeedbackTitle.innerText = 'Parcialmente correcto (crédito sumado)';
         qFeedbackTitle.className = 'text-sm font-bold text-amber-300';
         qFeedbackPoints.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-950 text-amber-300 border border-amber-700';
         qFeedback.className = 'mb-6 p-4 rounded-xl border bg-amber-950/35 border-amber-800';
@@ -711,7 +924,7 @@
         qFeedbackList.appendChild(p);
       });
 
-      checkBtn.innerText = currentIdx === activePool.length - 1 ? 'Ver áreas de mejora' : 'Siguiente →';
+      checkBtn.innerText = currentIdx === currentPool.length - 1 ? 'Ver Diagnóstico Final 📊' : 'Siguiente Pregunta →';
       renderMath(qFeedback);
     }
 
@@ -722,10 +935,10 @@
 
       const pct = totalMax > 0 ? Math.round((totalEarned / totalMax) * 100) : 0;
       document.getElementById('finalTotalScore').innerText = `${totalEarned.toFixed(1)} / ${totalMax}`;
-      document.getElementById('finalTotalPct').innerText = `${pct}% del puntaje total`;
+      document.getElementById('finalTotalPct').innerText = `${pct}% del total posible`;
 
       if (pct >= 75 && typeof confetti === 'function') {
-        confetti({ particleCount: 90, spread: 65, origin: { y: 0.6 } });
+        confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
       }
 
       const topicBars = document.getElementById('topicBars');
@@ -763,19 +976,23 @@
       });
 
       if (weakChapters.length === 0) {
-        improvementAreas.innerHTML = `<p class="text-emerald-400 font-semibold">¡Excelente nivel en todos los capítulos evaluados! Solo hacé repasos rápidos de definiciones "si y solo si".</p>`;
+        improvementAreas.innerHTML = `<p class="text-emerald-400 font-semibold">¡Excelente rendimiento global! No se detectaron áreas críticas con menos del 75%.</p>`;
       }
 
       document.getElementById('practiceWeakBtn').onclick = () => {
         if (weakChapters.length === 0) {
-          startSession();
+          buildSession();
         } else {
-          const weakPool = questionBank.filter(q => weakChapters.includes(q.capitulo));
-          startSession(weakPool);
+          const weakPool = masterQuestionBank.filter(q => weakChapters.includes(q.capitulo));
+          buildSession(weakPool);
         }
       };
 
       renderMath(summaryCard);
+    }
+
+    function shuffleAndRestart() {
+      buildSession();
     }
 
     document.querySelectorAll('.mode-btn').forEach(btn => {
@@ -784,28 +1001,31 @@
           b.className = 'mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700';
         });
         btn.className = 'mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white';
-        const mode = btn.dataset.mode;
-        if (mode === 'all') startSession();
-        else startSession(questionBank.filter(q => q.capitulo === mode));
+        activeFilter = btn.dataset.mode;
+        buildSession();
       });
     });
 
-    document.getElementById('retryAllBtn').addEventListener('click', () => startSession());
+    poolSizeSelect.addEventListener('change', () => {
+      buildSession();
+    });
+
+    document.getElementById('retryAllBtn').addEventListener('click', () => buildSession());
 
     document.getElementById('shareBtn').addEventListener('click', () => {
       const pct = totalMax > 0 ? Math.round((totalEarned / totalMax) * 100) : 0;
-      const msg = `Saqué ${totalEarned.toFixed(1)}/${totalMax} (${pct}%) en el Multi-Cuestionario de Matemática Discreta.`;
+      const msg = `Hice ${totalEarned.toFixed(1)}/${totalMax} (${pct}%) en el Simulador de Examen de Matemática Discreta.`;
       if (navigator.share) {
-        navigator.share({ title: 'Multi-Cuestionario Discreta', text: msg, url: window.location.href });
+        navigator.share({ title: 'Discreta Battle', text: msg, url: window.location.href });
       } else {
         navigator.clipboard.writeText(msg);
-        alert('¡Resultado copiado al portapapeles!');
+        alert('¡Puntaje copiado al portapapeles!');
       }
     });
 
     window.addEventListener('DOMContentLoaded', () => {
       initSoundCloud();
-      startSession();
+      buildSession();
     });
   </script>
 </body>
